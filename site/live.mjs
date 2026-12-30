@@ -2,7 +2,7 @@
 // Release pins cover the complete graph (instructions, permissions, schemas and
 // tool edges). After reviewing a change, SHA-256 the UTF-8 JSON.stringify(graph).
 const pins = {
-  atlas: '77b93eab250e91c75799ab9a723cbcfae4a661a3b294a1fe40d2b36fec49919e',
+  atlas: '4e4d5c772a38915c112a8b93428c672a934116fca2f5806db08d8b568290c01f',
   offer_audit: '7948ca9c07b476721a93f2c0853bb5556b300638bd46aeabd1f1786eaa9f60a8'
 }
 const productionPeer = 'https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site'

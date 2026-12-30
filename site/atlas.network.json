@@ -105,6 +105,10 @@
           "sly_data": false
         }
       }
+    },
+    {
+      "name": "website_verify_offers",
+      "toolbox": "website_verify_offers"
     }
   ],
   "link_slots": {

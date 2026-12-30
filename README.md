@@ -4,6 +4,8 @@
 
 [Open the interactive atlas](https://esp-atlas.leftmarshmallow2048.chatgpt.site/) · [Research protocol and results](RESEARCH.md) · [Partner manifest](https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site/agent-manifest.json)
 
+![Route Map showing the two-step GPU price comparison](docs/route-map.png)
+
 ## Try the experiment
 
 1. Start with the fictional GPU offers. Open **View task inputs** and check the hourly rates and fees.
@@ -41,6 +43,6 @@ The [organizer checker](https://github.com/cognizant-ai-labs/agentic-web/tree/7d
 node conformance/check_site.mjs http://127.0.0.1:8787/ --local-site --scripted-only
 ```
 
-The local scripted check passed. Its local run exercised a site action and key routing. The partner was tested separately in Chrome. No real model acceptance or official judging is claimed. The live integration supports the pinned graphs and fixed task only. It is not a general network interpreter.
+The local and public scripted checks passed, including reference-runtime loading. The checker supplied a second delegation argument outside the fixed fixture schema. The browser rejects that extra argument. Only the separate scripted Chrome test exercises the full three-response workflow with a valid fixture. The organizer’s local run exercised a site action and key routing. The partner was tested separately in Chrome. No real model acceptance or official judging is claimed. The live integration supports the pinned graphs and fixed task only. It is not a general network interpreter.
 
 The design draws on [Evolutionary Surrogate-assisted Prescription](https://github.com/Sivakumarraj/neuro-san-esp) and the [Open Agentic Web profile](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md). The earlier personal research atlas supplied the terrain concept and procedural renderer. This project adds a route map, benchmark, comparison and trace views, a new evolutionary search, a standalone browser runtime and partner network. All rate cards, research cases and services in the benchmark are synthetic. This is an independent project by Sivakumarraj.
