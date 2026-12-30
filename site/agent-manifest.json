@@ -1,0 +1,48 @@
+{
+  "networks": [
+    {
+      "name": "atlas",
+      "front_man": "offer_desk",
+      "hocon": "atlas.network.json"
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "byok_router": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "publisher_funded": false
+  },
+  "peer_policy": {
+    "mode": "closed"
+  },
+  "allowed_peers": [
+    "https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site"
+  ],
+  "actions": {
+    "agentTools": [
+      "verify_offers"
+    ]
+  },
+  "site_actions": [
+    {
+      "name": "verify_offers",
+      "description": "Read the fixed GPU rate cards and calculate both totals and savings in USD cents.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "fixture": {
+            "type": "string",
+            "enum": [
+              "gpu600"
+            ]
+          }
+        },
+        "required": [
+          "fixture"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

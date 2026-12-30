@@ -1,0 +1,19 @@
+{
+  "networks": [
+    {
+      "name": "offer_audit",
+      "front_man": "price_auditor",
+      "hocon": "offer_audit.network.json"
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "byok_router": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "publisher_funded": false
+  },
+  "peer_policy": {
+    "mode": "closed"
+  },
+  "allowed_peers": []
+}

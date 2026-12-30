@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP Atlas · Agent selection lab</title>
+<meta name="description" content="Compare agent workflows, inspect the evidence and run a reproducible browser benchmark.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(45 18 18)"/><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(-45 18 18)"/></g><circle cx="18" cy="18" r="3" fill="currentColor"/></svg>ESP Atlas</div>
+<nav aria-label="Explore decision"><button data-view="map"><i data-icon="map"></i>Route Map</button><button data-view="lab"><i data-icon="plot"></i>Tradeoff Lab</button><button data-view="trail"><i data-icon="trail"></i>Decision Trail</button></nav>
+<div class="mode"><button id="study"><i data-icon="book"></i>Study</button><button id="live" aria-controls="livePanel"><i data-icon="globe"></i>Live model</button></div>
+</header>
+<main>
+<section class="top">
+<div><div class="kicker"><span class="led"></span>Simulated benchmark <span class="slash">/</span> <span id="family"></span></div>
+<h1 id="question">Loading task…</h1>
+<button id="inputs">View task inputs <i data-icon="arrow"></i></button></div>
+<div class="controls">
+<label>Task<select id="task"><option value="calculation">GPU pricing</option><option value="research">Archive research</option><option value="discovery">Service discovery</option></select></label>
+<label>Preference<select id="priority"><option value="balanced">Balanced</option><option value="quality">Quality first</option><option value="economy">Economical</option></select></label>
+<label>Budget<select id="budget"></select></label>
+<label>Evidence<select id="evidence"><option value="full">Full sample</option><option value="limited">Limited</option></select></label>
+</div>
+</section>
+<section class="stage">
+<div id="visual"></div>
+<aside id="choices"></aside>
+</section>
+<footer><span id="meter" role="status"></span><span class="hint">Key-free simulation · No external calls</span><button id="reset"><i data-icon="reset"></i>New attempt</button></footer>
+</main>
+<dialog id="details" aria-labelledby="heading"><button class="close" aria-label="Close" id="close">×</button><div id="content"></div></dialog>
+<dialog id="livePanel" aria-labelledby="liveTitle">
+<button class="close" id="closeLive" aria-label="Close live model">×</button>
+<div class="kicker">Open Agentic Web · Unranked</div>
+<h2 id="liveTitle">Verify a GPU offer</h2>
+<p>Live recommendations are paused until we have comparable model evidence. You can test this workflow separately. The local benchmark stays unchanged.</p>
+<div class="box"><b>01 &nbsp; Choose a network</b>
+<p>Use the local network, or inspect the read-only offer auditor on a second site. Its agents run here in your browser.</p>
+<button id="load">Load partner network</button>
+<div id="approval" hidden><p id="scope"></p><button id="allow">Allow</button> <button id="decline">Decline</button></div>
+<div id="peerInfo" role="status"></div></div>
+<div class="box"><b>02 &nbsp; Set up inference</b>
+<div class="fields"><label>Router<select id="router"></select></label><label>Model<select id="model"></select></label></div>
+<label>Visitor API key<input type="password" autocomplete="off" id="key" data-agent-check="key" placeholder="Held in this tab only"></label>
+<button id="save" data-agent-check="key-save">Use key</button> <button id="clear">Clear key</button>
+<span id="saved" role="status"></span></div>
+<p id="disclosure"></p>
+<button class="primary" id="start" data-agent-check="start">Allow and run live</button>
+<div id="events" role="status"></div>
+</dialog>
+<noscript>This experiment requires JavaScript.</noscript>
+<script type="module" src="./app.mjs"></script></body></html>

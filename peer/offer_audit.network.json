@@ -1,0 +1,72 @@
+{
+  "name": "offer_audit",
+  "front_man": "price_auditor",
+  "metadata": {
+    "description": "Recalculate the fictional GPU offers independently."
+  },
+  "tools": [
+    {
+      "name": "price_auditor",
+      "function": {
+        "description": "Audit the GPU rates independently.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "fixture": {
+              "type": "string",
+              "enum": [
+                "gpu600"
+              ]
+            }
+          },
+          "required": [
+            "fixture"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Audit the two rate cards independently. Multiply each hourly rate by the supplied hours and add the monthly fee once. Return only JSON containing aCents, bCents, winner (A, B or tie for the cheaper plan) and differenceCents (absolute). Use integer USD cents.",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "aCents": {
+            "type": "integer"
+          },
+          "bCents": {
+            "type": "integer"
+          },
+          "winner": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "tie"
+            ]
+          },
+          "differenceCents": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aCents",
+          "bCents",
+          "winner",
+          "differenceCents"
+        ],
+        "additionalProperties": false
+      },
+      "tools": [],
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        },
+        "from_downstream": {
+          "sly_data": false
+        }
+      }
+    }
+  ]
+}

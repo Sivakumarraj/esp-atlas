@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "atlas": {
+      "offer_audit": "https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site/offer_audit"
+    }
+  }
+}

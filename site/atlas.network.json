@@ -1,0 +1,115 @@
+{
+  "name": "atlas",
+  "front_man": "offer_desk",
+  "metadata": {
+    "description": "Check two GPU offers by comparing a local action with an independent calculation."
+  },
+  "tools": [
+    {
+      "name": "offer_desk",
+      "function": {
+        "description": "Compare Aurora and Orbit for one month.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "fixture": {
+              "type": "string",
+              "enum": [
+                "gpu600"
+              ]
+            }
+          },
+          "required": [
+            "fixture"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Call website_verify_offers for the gpu600 fixture, then delegate the same fixture to the available calculator or audit agent. Only report a checked comparison when the answers agree.",
+      "tools": [
+        "website_verify_offers",
+        "local_calculator",
+        "offer_audit"
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        },
+        "from_downstream": {
+          "sly_data": false
+        }
+      }
+    },
+    {
+      "name": "local_calculator",
+      "function": {
+        "description": "Calculate the two GPU totals locally with the selected model.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "fixture": {
+              "type": "string",
+              "enum": [
+                "gpu600"
+              ]
+            }
+          },
+          "required": [
+            "fixture"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Calculate each bill independently. Multiply each hourly rate by the supplied hours and add the monthly fee once. Return only JSON containing aCents, bCents, winner (A, B or tie for the cheaper plan) and differenceCents (absolute). Use integer USD cents.",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "aCents": {
+            "type": "integer"
+          },
+          "bCents": {
+            "type": "integer"
+          },
+          "winner": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "tie"
+            ]
+          },
+          "differenceCents": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aCents",
+          "bCents",
+          "winner",
+          "differenceCents"
+        ],
+        "additionalProperties": false
+      },
+      "tools": [],
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        },
+        "from_downstream": {
+          "sly_data": false
+        }
+      }
+    }
+  ],
+  "link_slots": {
+    "offer_audit": {
+      "description": "Independent GPU pricing audit"
+    }
+  }
+}
