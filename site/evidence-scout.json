@@ -1,0 +1,5 @@
+{
+  "archive": {"root":"catalog-nov","month":11,"centsPerHour":42,"monthlyUSD":96},
+  "current": {"root":"catalog-dec","month":12,"centsPerHour":42,"monthlyUSD":96},
+  "distinct": {"root":"catalog-dec","month":12,"centsPerHour":42,"monthlyUSD":96}
+}

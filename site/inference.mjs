@@ -1,9 +1,26 @@
-import {loadPeer,runLive,newLedger,PEER,ROUTER,MODELS,LIMITS} from './live.mjs'
+import {providerList,customBase} from './providers.mjs'
+import {loadPeer,runLive,newLedger,PEER,ROUTER,LIMITS} from './live.mjs'
 const $=id=>document.getElementById(id)
 let token='',peer,ledger,controller,running=false
 function usage(){return ledger.calls+' model requests · '+ledger.input+' input and '+ledger.output+' output tokens reserved.'}
-$('router').add(new Option(ROUTER,ROUTER))
-for (const m of MODELS) $('model').add(new Option(m,m))
+for(const [url,name] of Object.entries(providerList))$('router').add(new Option(name,url))
+$('router').add(new Option('Custom','custom'))
+let activeRouter=''
+function resetDestination(){
+ clear()
+ $('trust').checked=false
+ try{$('destination').textContent='Send this dedicated key only to '+customBase($('gateway').value)}
+ catch{$('destination').textContent='Enter a valid HTTPS gateway to confirm.'}
+}
+$('gateway').oninput=resetDestination
+$('trust').onchange=clear
+function switchProvider(){
+ const router=$('router').value
+ if(router!==activeRouter){resetDestination();activeRouter=router}
+ $('customPanel').hidden=router!=='custom'
+ $('disclosure').textContent='Allow up to '+LIMITS.calls+' requests to '+(router==='custom'?'your confirmed gateway':router)+'. Only this provider receives your key, public offer details and tool results. '+(router===ROUTER?'Free model pool only. Availability varies.':'Provider charges may apply.')+' No automatic fallback. Closing clears your key. One action, one partner, depth 2, 60 seconds.'
+}
+$('router').onchange=switchProvider
 function clear(){
  token='';$('key').value='';$('saved').textContent=''
 }
@@ -13,21 +30,20 @@ function save(){
  $('saved').textContent=token?'Ready for this attempt':'Enter a key first'
 }
 function close(){
- controller?.abort();controller=null;peer=null;running=false;clear()
+ controller?.abort();controller=null;peer=null;running=false;clear();$('gateway').value='';$('trust').checked=false
  $('events').textContent='';$('peerInfo').textContent=''
  $('approval').hidden=true
 }
-function busy(x){for(const id of ['load','allow','start','save','model','key'])$(id).disabled=x}
+function busy(x){for(const id of ['load','allow','start','save','gateway','trust','key','router','apiHours'])$(id).disabled=x}
 $('live').onclick=()=>{
  close();busy(false);ledger=newLedger();controller=new AbortController()
  $('scope').textContent='Allow one read-only load of the public manifest and network at '+PEER+'? Your IP address is visible to the host. No API key or task is sent.'
- $('disclosure').textContent='Allow up to '+LIMITS.calls+' model requests to '+ROUTER+' for this attempt. The provider receives your API key, public agent instructions, the fictional 600-hour GPU task and tool results. Price unknown. Provider charges may apply. Limits per attempt are '+LIMITS.input+' input and '+LIMITS.output+' output tokens reserved, '+LIMITS.actions+' local action, '+LIMITS.loads+' partner load, depth '+LIMITS.depth+' and '+(LIMITS.elapsedMs/1000)+' active seconds. Close to cancel and clear the key.'
- $('livePanel').showModal()
+ $('router').value=ROUTER;switchProvider();$('apiHours').value=600
+ $('livePanel').showPopover();$('livePanel').scrollTop=0;$('apiHours').focus()
 }
-$('closeLive').onclick=()=>{close();$('livePanel').close()}
-$('livePanel').oncancel=close
-$('livePanel').onclose=close
-window.addEventListener('pagehide',()=>{$('livePanel').close();close()})
+$('closeLive').onclick=()=>{close();$('livePanel').hidePopover()}
+$('livePanel').onbeforetoggle=e=>{if(e.newState==='closed')close()}
+window.addEventListener('pagehide',()=>{$('livePanel').hidePopover();close()})
 $('clear').onclick=()=>{
  if(running){
   controller.abort();running=false
@@ -45,21 +61,29 @@ $('allow').onclick=async()=>{
  try{
  const validated=await loadPeer({consent:true,signal,ledger})
  if(signal.aborted)return
- peer=validated
+ peer=validated; $('apiHours').value=600
  const el=document.createElement('p');el.id='peer-ok';el.textContent='Partner loaded · '+peer.name+'. No model has run.'
  $('peerInfo').replaceChildren(el)
  }catch(e){if(!signal.aborted)$('peerInfo').textContent=e.message+' Partner unavailable. Close to retry.'}
- finally{if(!signal.aborted){busy(false);$('load').disabled=true;$('start').disabled=!peer}}
+ finally{if(!signal.aborted){busy(false);$('apiHours').disabled=true;$('load').disabled=true;$('start').disabled=!peer}}
 }
 $('start').onclick=async()=>{
+ const hours=$('apiHours').valueAsNumber
+ if(!Number.isInteger(hours)||hours<1||hours>744){$('events').textContent='Enter 1 to 744 whole hours.';return}
+ let router=$('router').value,confirmedBase
+ if(router==='custom'){
+  try{router=customBase($('gateway').value)}catch(e){$('events').textContent=e.message;return}
+  if(!$('trust').checked){$('events').textContent='Confirm the destination before sending your key.';return}
+  confirmedBase=router
+ }
  if($('key').value)save()
  if(!token){$('events').textContent='A visitor key is required. No model was called.';return}
  const {signal}=controller
  busy(true);running=true
  $('events').textContent='Running '+(peer?'partner':'local')+' workflow…'
  try{
- const r=await runLive({consent:true,signal,ledger,peer,localOnly:!peer,key:token,router:$('router').value,model:$('model').value,onEvent:t=>{if(!signal.aborted)$('events').textContent+='\n'+t}})
- if(!signal.aborted&&r.pass)$('events').textContent+='\nVerified · Orbit costs $12 less.'
+ const r=await runLive({hours,consent:true,signal,ledger,peer,localOnly:!peer,key:token,router,confirmedBase,onEvent:t=>{if(!signal.aborted)$('events').textContent+='\n'+t}})
+ if(!signal.aborted&&r.pass)$('events').textContent+='\nVerified · '+(r.winner==='B'?'Orbit':'Aurora')+' costs $'+r.differenceCents/100+' less.'
  }catch(e){if(!signal.aborted)$('events').textContent+='\n'+e.message}
  finally{if(!signal.aborted){running=false;clear();$('events').textContent+='\n'+usage()+' Close for a new attempt.'}}
 }

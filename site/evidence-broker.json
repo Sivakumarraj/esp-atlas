@@ -1,0 +1,5 @@
+{
+  "archive": {"root":"catalog-nov","month":11,"dailyCents":1008,"feeCents":9600},
+  "current": {"root":"catalog-dec","month":12,"dailyCents":1008,"feeCents":9600},
+  "distinct": {"root":"contract-dec","month":12,"dailyCents":1008,"feeCents":9600}
+}

@@ -1,3 +1,4 @@
+import {screen} from './interop.mjs'
 import {bindDevice,loadPeer,newLedger,PEER} from './live.mjs'
 import {questions,audit} from './device.mjs'
 
@@ -26,6 +27,7 @@ function options(busy){
 }
 function resetInput(){options(false);status('idle','')}
 function stop(message){
+ $('ceiling').disabled=false
  attempt?.abort()
  worker?.terminate()
  worker=null;attempt=null
@@ -36,13 +38,14 @@ function stop(message){
 function cancel(){stop('Cancelled. No result was issued.')}
 $('closeFree').onclick=()=>{stop('');panel.close()}
 panel.oncancel=()=>stop('')
-panel.onclose=()=>stop('')
+panel.onclose=()=>{stop('');$('ceiling').value='350'}
 window.addEventListener('pagehide',()=>{stop('');panel.close()})
 $('stopFree').onclick=cancel
 $('judge').onclick=()=>{
  hours.value=600;usePeer.checked=false
  resetInput();panel.showModal();panel.scrollTop=0
 }
+$('ceiling').oninput=resetInput
 hours.oninput=resetInput
 usePeer.onchange=resetInput
 for(const b of panel.querySelectorAll('[data-hours]')) b.onclick=()=>{hours.value=b.dataset.hours;resetInput()}
@@ -70,6 +73,9 @@ $('runFree').onclick=async()=>{
  if(attempt)return
  const h=hours.valueAsNumber,remote=usePeer.checked
  if(!Number.isInteger(h)||h<1||h>744){status('error','Choose 1 to 744 whole hours.');return}
+ const limit=$('ceiling').value
+ if(!/^\d{1,6}(?:\.\d{1,2})?$/.test(limit)){status('error','Enter a private limit in dollars and cents.');return}
+ $('ceiling').disabled=true
  const run=new AbortController(),ledger=newLedger()
  const {signal}=run
  attempt=run
@@ -85,7 +91,23 @@ $('runFree').onclick=async()=>{
   const {values,ms}=await generate(questions(h,graph.partner),signal)
   signal.throwIfAborted()
   const bill=graph.verify(audit(h,values))
+  const choice=screen(bill,limit)
   status('pass','')
+  line('strong',choice.ok?'Within budget · awaiting approval':'Over budget · no deal')
+  if(choice.ok){
+   const approve=document.createElement('button')
+   approve.id='approveQuote';approve.textContent='Approve local quote'
+   approve.onclick=()=>{
+    approve.replaceWith(document.createTextNode('Approved in this tab · no purchase'))
+    const link=document.createElement('a')
+    link.textContent='Download approved quote'
+    link.download='esp-quote.json'
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({hours:h,...choice,terms:'Original GPU catalog · demonstration only',purchase:false})],{type:'application/json'}))
+    link.onclick=()=>setTimeout(()=>{URL.revokeObjectURL(link.href);link.remove()},1000)
+    result.append(link)
+   }
+   result.append(approve)
+  }
   line('h3',(bill.winner==='B'?'Orbit':'Aurora')+' saves '+money(bill.differenceCents))
   line('p','Aurora '+money(bill.aCents)+' · Orbit '+money(bill.bCents)+' · '+h+' hours')
   line('code','Model read '+parseInt(values.hours,10)+' h · '+parseInt(values.rate,10)+' ¢/h · $'+parseInt(values.fee,10)+' fee')
@@ -109,7 +131,7 @@ $('runFree').onclick=async()=>{
  }finally{
   clearTimeout(timer)
   if(attempt===run){
-   attempt=null;options(false)
+   $('ceiling').disabled=false;attempt=null;options(false)
    $('runFree').textContent=worker?'Run free AI again':'Allow download & run free AI'
    result.scrollIntoView({block:'nearest'})
   }

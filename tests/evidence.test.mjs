@@ -23,6 +23,16 @@ test('receipt replays a decision and rejects changed totals or a forged route',(
  assert.throws(()=>replay({...r,plan:['desk']}))
  assert.throws(()=>replay({...r,winner:'Orbit'}))
 })
+test('v1 receipts remain readable without permitting new recovery claims',()=>{
+ const legacy=r=>{
+  const {recovery,...copy}=r
+  return {...copy,version:'esp-proof-1',claims:copy.claims.map(({agent,root,quote})=>({agent,root,quote}))}
+ }
+ const previous=legacy(receipt('stale',study.id,['issuer'],read))
+ assert.equal(replay(previous).winner,'Aurora')
+ assert.throws(()=>replay({...previous,winner:'Orbit'}))
+ assert.throws(()=>replay(legacy(receipt('backup',study.id,['issuer','reserve'],read))))
+})
 test('five repeatable strategies face the same thousand cases',()=>{
  const b=benchmark()
  assert.deepEqual(b,benchmark())
@@ -33,6 +43,71 @@ test('five repeatable strategies face the same thousand cases',()=>{
 })
 
 import {challenge} from '../site/evidence.mjs'
+import * as lab from '../site/evidence.mjs'
+test('source ingestion handles different units, rejects conflicts, and deduplicates by upstream ID',async()=>{
+ const {collectClaims,catalogs}=await import('../site/evidence-sources.mjs')
+ const copy=structuredClone(catalogs)
+ const before=collectClaims('distinct',copy)
+ assert.deepEqual(before.map(c=>c.quote),[34800,34800,34800])
+ copy.broker.distinct.feeCents=12000
+ assert.deepEqual(collectClaims('distinct',copy).map(c=>c.quote),[34800,37200,34800])
+ assert.deepEqual(decision('distinct',study.id,copy).plan,[])
+ copy.broker.distinct.feeCents=9600
+ copy.broker.distinct.root=copy.scout.distinct.root
+ assert.deepEqual(decision('distinct',study.id,copy).plan,[])
+ copy.planner.distinct.blockCents='invalid'
+ assert.throws(()=>collectClaims('distinct',copy))
+})
+test('same prices with copied and distinct upstream records produce different evidence decisions',()=>{
+ const copied=decision('echo'),matched=decision('distinct')
+ assert.deepEqual(copied.claims.map(c=>c.quote),matched.claims.map(c=>c.quote))
+ assert.equal(copied.sources,1)
+ assert.deepEqual(copied.plan,[])
+ assert.equal(matched.sources,3)
+ assert.deepEqual(matched.plan,['desk'])
+ assert.equal(new Set(matched.claims.map(c=>c.file)).size,3)
+ assert.equal(replay(receipt('distinct',study.id,['desk'],{...read,fee:'96'})).winner,'Orbit')
+ assert.throws(()=>receipt('echo',study.id,['desk'],{...read,fee:'96'}))
+})
+test('observed transport failure can use an authorized reserve, validation failures cannot',async()=>{
+ const run=(k,error)=>lab.tryChannels(k,study.id,new AbortController().signal,async step=>{
+  if(step==='issuer')throw error
+  return step
+ })
+ const outage=Object.assign(Error('transport failed'),{code:'transport'})
+ const recovery=await run('backup',outage)
+ assert.deepEqual(recovery.attempts,['issuer','reserve'])
+ assert.equal(recovery.value,'reserve')
+ const r=receipt('backup',study.id,recovery.attempts,read)
+ assert.equal(replay(r).winner,'Aurora')
+ assert(challenge(r).canApply)
+ await assert.rejects(run('backup',Object.assign(Error('Network host returned HTTP 403.'),{code:'http'})))
+ assert.equal((await run('backup',Object.assign(Error('Network host returned HTTP 503.'),{code:'http'}))).value,'reserve')
+ await assert.rejects(run('stale',outage))
+ for(const code of ['origin','network','cancelled','budget'])await assert.rejects(run('backup',Object.assign(Error('blocked'),{code})))
+ await assert.rejects(run('backup',Error('forged source')))
+})
+test('switching order under changing availability compares matched channels without seeing hidden outcomes',()=>{
+ const rows=lab.channelTrial()
+ assert.deepEqual(rows,lab.channelTrial())
+ assert.equal(rows.length,3)
+ for(const row of rows){
+  assert.equal(row.correct+row.held,1000)
+  assert.equal(row.correct,rows[0].correct)
+  assert(row.calls>=1000&&row.calls<=2000)
+  assert.equal(row.regimes.reduce((sum,n)=>sum+n,0),row.calls)
+ }
+ assert(rows[2].calls<rows[0].calls)
+})
+test('replicate changing availability over seeds 1–100, with identical decisions',()=>{
+ const savings=Array.from({length:100},(_,index)=>{
+  const [a,b,c]=lab.channelTrial(index+1)
+  assert.equal(a.correct,b.correct)
+  assert.equal(b.correct,c.correct)
+  return Math.min(a.calls,b.calls)-c.calls
+ })
+ assert.deepEqual([Math.min(...savings),Math.max(...savings),savings.reduce((a,b)=>a+b)/100],[17,79,48.26])
+})
 test('learning needs an actual completed outage exercise and cannot change the price or weaken a hold',()=>{
  const before=receipt('outage',study.id,['issuer','reserve'],read)
  assert.throws(()=>challenge({...before,scenario:'backup'}))

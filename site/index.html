@@ -9,10 +9,11 @@
 <header>
 <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(45 18 18)"/><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(-45 18 18)"/></g><circle cx="18" cy="18" r="3" fill="currentColor"/></svg>ESP Atlas</div>
 <nav aria-label="Explore decision"><button data-view="map"><i data-icon="map"></i>Route Map</button><button data-view="lab"><i data-icon="plot"></i>Tradeoff Lab</button><button data-view="trail"><i data-icon="trail"></i>Decision Trail</button></nav>
-<div class="mode"><button id="study"><i data-icon="book"></i>Study</button><button id="live" aria-controls="livePanel">API model</button><button id="judge" aria-controls="freePanel">Free AI</button></div>
+<div class="mode"><button id="study"><i data-icon="book"></i>Study</button><button id="live" aria-controls="livePanel">API key · BYOK</button><button id="judge" aria-controls="freePanel">Free AI</button></div>
 </header>
 <main>
 <a href="evidence.html" class="investigate"><b>NEW &nbsp; / &nbsp; Evidence map</b> <span>Three agents agree. Are they right?</span> <strong>Try the live case →</strong></a>
+<button class="networkLink" id="networkLink">Inspect an external network ↗</button>
 <section class="top">
 <div><div class="kicker"><span class="led"></span>Simulated benchmark <span class="slash">/</span> <span id="family"></span></div>
 <h1 id="question">Loading task…</h1>
@@ -34,13 +35,14 @@
 <dialog id="freePanel" aria-labelledby="freeTitle">
 <button class="close" id="closeFree" aria-label="Close free AI">×</button>
 <div class="kicker">On-device · No key needed</div>
-<h2 id="freeTitle">Can AI read the bill?</h2>
+<h2 id="freeTitle">Check my GPU budget</h2>
 <p>Run FLAN-T5 Small on your device. It reads usage and pricing terms. A calculator checks the result against the source.</p>
 <div class="box">
+<label>Private monthly limit · USD<input id="ceiling" type="number" step=".01" min="0" value="350" autocomplete="off"></label>
 <label for="hours">GPU hours this month · 1 to 744</label>
 <div class="hours"><input id="hours" type="number" inputmode="numeric" value="600" min="1" max="744" step="1"><button data-hours="200">200 h</button><button data-hours="600">600 h</button></div>
 <p>Aurora charges 60¢ per hour with no fee. Orbit charges 42¢ per hour and $96 per month.</p>
-<label class="optin"><input type="checkbox" id="withPeer"><span>Load the independent offer auditor for 600 hours</span></label>
+<label class="optin"><input type="checkbox" id="withPeer"><span>Load the project’s partner auditor for 600 hours</span></label>
 <p class="tiny" id="peerNotice"></p>
 </div>
 <p class="tiny" id="fetchNotice">First run downloads roughly 120 MB from Hugging Face and jsDelivr. They receive normal web requests including your IP. Only fictional data is used. Inference stays here. No API fees or paid fallback.</p>
@@ -48,25 +50,31 @@
 <button id="stopFree" hidden>Cancel run</button>
 <div id="freeResult" role="status" aria-live="polite"></div>
 </dialog>
-<dialog id="livePanel" aria-labelledby="liveTitle">
+<section popover id="livePanel" aria-labelledby="liveTitle">
 <button class="close" id="closeLive" aria-label="Close live model">×</button>
-<div class="kicker">Open Agentic Web · Unranked</div>
+<div class="kicker">Bring your own key · BYOK</div>
 <h2 id="liveTitle">Verify a GPU offer</h2>
-<p>This optional API route can incur charges. For a free on-device run, close this panel and select Free AI. Neither live workflow affects benchmark scores.</p>
+<p>OpenRouter Free uses a visitor key and has availability limits. Other providers may charge your account. Choose Free AI for on-device inference without an account.</p><label>GPU hours this month<input id="apiHours" type="number" min="1" max="744" step="1" value="600"></label>
 <div class="box"><b>01 &nbsp; Choose a network</b>
 <p>Use the local network, or inspect the read-only offer auditor on a second site. Its agents run here in your browser.</p>
-<button id="load">Load partner network</button>
+<button id="load">Load partner network · 600 h</button>
 <div id="approval" hidden><p id="scope"></p><button id="allow">Allow</button> <button id="decline">Decline</button></div>
 <div id="peerInfo" role="status"></div></div>
 <div class="box"><b>02 &nbsp; Set up inference</b>
-<div class="fields"><label>Router<select id="router"></select></label><label>Model<select id="model"></select></label></div>
-<label>Visitor API key<input type="password" autocomplete="off" id="key" data-agent-check="key" placeholder="Held in this tab only"></label>
+<label>Provider<select id="router"></select></label>
+<div id="customPanel" hidden>
+<label>OpenAI-compatible HTTPS base URL<input type="url" id="gateway" autocomplete="off" placeholder="https://gateway.example/v1"></label>
+<p class="tiny">Use a gateway with a configured default alias and browser access. Use a dedicated key for this endpoint only.</p>
+<label class="optin"><input id="trust" type="checkbox"><span id="destination">Confirm this destination</span></label>
+</div>
+<label>Bring your own API key<input type="password" autocomplete="off" id="key" data-agent-check="key" placeholder="Held in this tab only"></label>
 <button id="save" data-agent-check="key-save">Use key</button> <button id="clear">Clear key</button>
 <span id="saved" role="status"></span></div>
 <p id="disclosure"></p>
-<button class="primary" id="start" data-agent-check="start">Allow and run live</button>
+<button class="primary" id="start" data-agent-check="start">Run with my API key</button>
 <div id="events" role="status"></div>
-</dialog>
+</section>
+<script type="module" src="./passport.mjs"></script>
 <noscript>This experiment requires JavaScript.</noscript>
 <script type="module" src="./app.mjs"></script>
 <script type="module" src="./judge.mjs"></script></body></html>

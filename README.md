@@ -1,18 +1,30 @@
 # ESP Atlas
 
-**[Try the evidence map](https://esp-atlas.victoriousopal16.chatgpt.site/evidence.html)** · [Reproduce the experiments](EVIDENCE.md) · [Open the network definition](site/atlas.network.json)
+**[Try the evidence map](https://esp-atlas.leftmarshmallow2048.chatgpt.site/evidence.html)** · [Reproduce the experiments](EVIDENCE.md) · [Open the network definition](site/atlas.network.json)
 
-Three agents rely on the same expired GPU tariff. Ask the issuer for new terms, remove the issuer, or make two prices conflict. Train a reversible lookup policy in the outage exercise. Model extraction runs on-device after consent. The evidence case is separate from the original 288-task route lab below.
+Three readers calculate GPU bills from hourly, daily and block prices. Their source records can point to one expired tariff. Ask the issuer for new terms, remove the issuer, or make two prices conflict. Train a reversible lookup policy in the outage exercise. Model extraction runs on-device after consent. The evidence case is separate from the original 288-task route lab below.
 
 **Would you spend 27 more calls for two more correct answers?** ESP Atlas lets you compare the choices of an evolutionary routing policy with simpler strategies, then inspect how each answer was checked.
 
-[Open the interactive atlas](https://esp-atlas.victoriousopal16.chatgpt.site/) · [Research protocol and results](RESEARCH.md) · [Partner manifest](https://esp-atlas-peer.victoriousopal16.chatgpt.site/agent-manifest.json)
+[Open the interactive atlas](https://esp-atlas.leftmarshmallow2048.chatgpt.site/) · [Research protocol and results](RESEARCH.md) · [Partner manifest](https://esp-atlas-peer.victoriousopal16.chatgpt.site/agent-manifest.json)
 
 ![Route Map showing the two-step GPU price comparison](docs/route-map.png)
 
+## What changed during the challenge
+
+The pre-existing private research atlas contributed the terrain renderer and navigation concept. The submission adds the agent graph and manifest, consent and key isolation, local inference, the publisher and consumer roles, price checks, evidence lineage, failure handling, decision receipts, reproducible policy comparisons and browser tests. No private research data ships with this site.
+
+**Try three checks**
+
+1. In **Free AI** enter 600 hours and a private cap of $347.99. The catalog quote is over budget. Set the cap to $348 and run again to approve a local receipt. The cap stays in this tab. Approval creates no order. This scenario uses the original catalog. The evidence map separately checks a later price.
+2. Choose **Inspect an external network**. Review the exact origin, allow discovery and approve the read. The restricted interpreter follows a single chain of declared agent tools to the [independent publisher](https://worldwideagenticweb.org/agent-manifest.json). It requests one public homepage through MCP with empty arguments. It extracts matching lines locally. It never runs remote code, forwards a key, follows arbitrary links or lets an outside publisher select a router. This is a tool-chain demonstration, not a general interpreter for arbitrary agent instructions. Use the public HTTPS deployment for this step. The publisher may deny localhost.
+3. Choose **API key · BYOK**. Select Gemini, Anthropic, OpenAI, OpenRouter or Custom. Model selection is automatic. Use a dedicated key only on a trusted deployment. Custom requires a browser-accessible HTTPS OpenAI-compatible gateway configured with a default alias, non-streaming chat completions and tool calling. Confirm its destination first. Switching providers clears the key. No paid fallback. The partner accepts the original 600-hour fixture. Local-only comparisons support whole hours from 1 to 744.
+
+Run `node tests/byok-browser.mjs` for intercepted provider tests and `node tests/interop-browser.mjs` with BASE set to the HTTPS site for real network discovery, read-only MCP and the local budget controls.
+
 ## Judges · run a real model for free
 
-Open **Free AI** in a recent WebAssembly-capable Chrome browser. No login, API key, paid subscription or hosted inference is needed. Keep 600 hours and opt into the independent auditor. Choose **Allow download & run free AI**. The first run loads roughly 120 MB of model and runtime files from Hugging Face and jsDelivr. These providers see ordinary download requests, including your IP. Use a reliable connection. The three-minute timeout includes download time. If blocked, you can still use the separate simulation.
+Open **Free AI** in a recent WebAssembly-capable Chrome browser. No login, API key, paid subscription or hosted inference is needed. Keep 600 hours and opt into the project’s separate auditor. Choose **Allow download & run free AI**. The first run loads roughly 120 MB of model and runtime files from Hugging Face and jsDelivr. These providers see ordinary download requests, including your IP. Use a reliable connection. The three-minute timeout includes download time. If blocked, you can still use the separate simulation.
 
 Open **Inspect model outputs** to see the generated values. Then choose **200 h** and run again. The partner serves the published 600-hour fixture. Other whole-hour inputs from 1 to 744 use the caller's local calculator.
 
@@ -52,7 +64,7 @@ Visit [the local site](http://127.0.0.1:8787/) and [the partner](http://127.0.0.
 
 - [research.mjs](research.mjs) fits training-only estimates and evolves policy nominations with NSGA-II. [engine.mjs](site/engine.mjs) checks support, affordable probes and typed compositions, scores the previews and makes the final selection. Manual-only options can be stronger than the nominated routes.
 - [API model](site/live.mjs) uses an independent, deliberately narrow workflow for one unranked calculation. Select **Load partner network** and approve its named origin to inspect the data-only [offer auditor](https://esp-atlas-peer.victoriousopal16.chatgpt.site/). The caller loads the manifest and pinned graph. Discovery alone does not exercise inference.
-- An optional visitor key permits up to three requests to the selected OpenAI endpoint and may incur provider charges. The caller checks a read-only site action, delegates and compares the returned totals. The partner never receives the key. No creator key, proxy, tracking or persistent key storage is used. Clear key or close to cancel. Dispatched requests can still be charged. Only enter credentials in a deployment you trust.
+- BYOK allows up to three requests to one selected provider. OpenRouter defaults to its free pool. Other providers can incur charges. The caller checks a read-only site action, delegates and compares the returned totals. The partner never receives the key. No creator key, proxy, tracking or persistent key storage is used. Clear key or close to cancel. Dispatched requests can still be charged. Only enter credentials in a deployment you trust.
 - The two static origins need correct JSON MIME types, HTTPS, CORS for public artifacts and the policies in each _headers file. For model-worker.mjs only, serve the dedicated script and download policy in serve.mjs. This policy allows WebAssembly and the two download services. Keep the page itself isolated from downloaded scripts. The deployed Cloudflare-backed Sites versions serve these assets through a read-only Worker. A different origin requires updating peer bindings in the manifest, links, runtime, security policy and partner landing page. Graph changes require reviewing and updating the pins.
 
 ## Verification and provenance
@@ -60,9 +72,9 @@ Visit [the local site](http://127.0.0.1:8787/) and [the partner](http://127.0.0.
 The [organizer checker](https://github.com/cognizant-ai-labs/agentic-web/tree/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance) can be run from its own checkout with the app serving locally.
 
 ```sh
-node conformance/check_site.mjs http://127.0.0.1:8787/ --local-site --scripted-only
+node conformance/check_site.mjs http://127.0.0.1:8787/ --local-site
 ```
 
-The local and public scripted checks passed, including reference-runtime loading. The checker supplied a second delegation argument outside the fixed fixture schema. The browser rejects that extra argument. The separate scripted Chrome test exercises the full three-response API workflow with a valid fixture. The organizer’s local run exercised a site action and key routing. The partner was tested separately in Chrome. The separate Free AI browser test uses real model weights. Remote provider acceptance and official judging are unverified. The live integration supports the pinned graphs and fixed task only. It is not a general network interpreter.
+The checker uses simulated model replies when a matching provider key is unavailable. Judge the key-free browser model separately. The browser suites check the data-only partner independently of the checker. Provider acceptance, official judging and future availability require separate verification.
 
 The design draws on [Evolutionary Surrogate-assisted Prescription](https://github.com/Sivakumarraj/neuro-san-esp) and the [Open Agentic Web profile](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md). The earlier personal research atlas supplied the terrain concept and procedural renderer. This project adds a route map, benchmark, comparison and trace views, a new evolutionary search, a standalone browser runtime and partner network. All rate cards, research cases and services in the benchmark are synthetic. This is an independent project by Sivakumarraj.

@@ -1,4 +1,5 @@
-// ESP Atlas intentionally supports two reviewed, data-only networks and one fixture.
+import {ANTHROPIC,GEMINI,providerList,customBase,nativeRequest,parseReply,customRequest} from './providers.mjs'
+// Offer execution uses reviewed data-only graphs. The read-only external network inspector is separate.
 // Release pins cover the complete graph (instructions, permissions, schemas and
 // tool edges). After reviewing a change, SHA-256 the UTF-8 JSON.stringify(graph).
 const pins = {
@@ -8,8 +9,19 @@ const pins = {
 const productionPeer = 'https://esp-atlas-peer.victoriousopal16.chatgpt.site'
 const caller = globalThis.location?.origin ?? 'http://127.0.0.1:8787'
 export const PEER = caller === 'http://127.0.0.1:8787' ? 'http://127.0.0.1:8788' : productionPeer
-export const ROUTER = 'https://api.openai.com/v1'
-export const MODELS = Object.freeze(['gpt-4o-mini', 'gpt-4.1-mini'])
+export const ROUTER = 'https://openrouter.ai/api/v1'
+export const MODELS = Object.freeze(['openrouter/free'])
+export const providers = Object.freeze({
+  [ROUTER]: MODELS,
+  [ANTHROPIC]:Object.freeze(['claude-haiku-4-5']),
+  [GEMINI]:Object.freeze(['gemini-helium']),
+  'https://api.openai.com/v1': Object.freeze(['gpt-4o-mini','gpt-4.1-mini'])
+})
+export function offer(hours){
+  valid(Number.isInteger(hours)&&hours>=1&&hours<=744)
+  const aCents=60*hours,bCents=42*hours+9600
+  return {aCents,bCents,winner:aCents<bCents?'A':aCents===bCents?'tie':'B',differenceCents:Math.abs(aCents-bCents)}
+}
 export const LIMITS = Object.freeze({ calls: 3, actions: 1, loads: 1, input: 12288, output: 768, elapsedMs: 60000, depth: 2 })
 const attempts = new WeakMap()
 export function newLedger() {
@@ -146,6 +158,16 @@ export async function loadPeer(options) {
 function streamValid(ok) {
   requireThat(ok, 'stream', 'Invalid or interrupted model stream. No answer verified.')
 }
+function checkedCall(tool,{name,id,args}){
+  valid(typeof id==='string')
+  let parsed
+  try { parsed = JSON.parse(args) } catch {}
+  requireThat(name === tool.name && /^[a-zA-Z0-9_-]{1,128}$/.test(id) &&
+    parsed?.fixture === tool.parameters.properties.fixture.enum[0] &&
+    Object.keys(parsed).every(k=>k==='fixture'||(k==='request'&&typeof parsed[k]==='string'&&parsed[k].length<=512)),
+    'tool', 'Unexpected tool or invalid offer arguments.')
+  return { id, type: 'function', function: { name, arguments: JSON.stringify({fixture:parsed.fixture}) } }
+}
 async function completion(response, ctx, tool) {
   streamValid(response.headers.get('content-type')?.split(';')[0].trim() === 'text/event-stream')
   let buffer = '', content = '', name = '', args = '', id = '', finish = null
@@ -155,7 +177,7 @@ async function completion(response, ctx, tool) {
     while ((pos = buffer.indexOf('\n')) >= 0) {
       const line = buffer.slice(0, pos).trim()
       buffer = buffer.slice(pos + 1)
-      if (!line || line.startsWith(':')) continue
+      if (!line || line.startsWith(':') || line.startsWith('event:')) continue
       streamValid(line.startsWith('data:'))
       const payload = line.slice(5).trim()
       if (payload === '[DONE]') {
@@ -164,12 +186,7 @@ async function completion(response, ctx, tool) {
           streamValid(!name && !args && !id && content)
           return content
         }
-        let parsed
-        try { parsed = JSON.parse(args) } catch {}
-        requireThat(name === tool.name && /^[a-zA-Z0-9_-]{1,128}$/.test(id) &&
-          parsed?.fixture === 'gpu600' && Object.keys(parsed).length === 1,
-          'tool', 'Unexpected tool or invalid offer arguments.')
-        return { id, type: 'function', function: { name, arguments: JSON.stringify(parsed) } }
+        return checkedCall(tool,{name,id,args})
       }
       let event
       try { event = JSON.parse(payload) } catch { streamValid(false) }
@@ -208,10 +225,7 @@ const action = {
   effect: 'read',
   handler({ fixture }) {
     valid(fixture === 'gpu600')
-    const aCents = 60 * 600
-    const bCents = 42 * 600 + 9600
-    return { aCents, bCents, winner: aCents < bCents ? 'A' : aCents === bCents ? 'tie' : 'B',
-      differenceCents: Math.abs(aCents - bCents) }
+    return offer(600)
   }
 }
 const task = 'Which GPU plan costs less for 600 hours? Include one month of fees. Compare both plans in USD. Fixture gpu600. A: Aurora $0.60/hour, $0 fee. B: Orbit $0.42/hour, $96 fee.'
@@ -247,10 +261,12 @@ export async function bindDevice({peer,ledger,signal,hours}){
 }
 
 export async function runLive(options) {
-  const { ledger, key, peer, model = MODELS[0], router = ROUTER, localOnly = false, onEvent } = options
+  const { ledger, key, peer, router = ROUTER, model = providers[router]?.[0]??'default', localOnly = false, onEvent } = options
   return within(options, async ctx => {
-    requireThat(router === ROUTER && MODELS.includes(model), 'router', 'Select a permitted router and model.')
-    requireThat(typeof key === 'string' && /^[!-~]{1,512}$/.test(key.trim()), 'key', 'Provide a valid OpenAI API key.')
+    const custom=options.confirmedBase!=null && options.confirmedBase===router && customBase(router)===router
+    const native=router===ANTHROPIC
+    requireThat(custom ? model==='default' : Object.hasOwn(providers,router) && providers[router].includes(model), 'router', 'Select a permitted router and model.')
+    requireThat(typeof key === 'string' && /^[!-~]{1,512}$/.test(key.trim()), 'key', 'Provide a valid key for the selected provider.')
     budget(!ledger.calls && !ledger.actions && !ledger.input && !ledger.output)
     valid(localOnly === true || (localOnly === false && peer && ctx.state.peer === peer))
     const local = ctx.state.local ?? await home(ctx)
@@ -258,6 +274,11 @@ export async function runLive(options) {
     const delegate = localOnly ? calculator : ctx.state.remote.tools[0]
     const name = localOnly ? calculator.name : ctx.state.remote.name
     valid(desk.tools.includes(name) && desk.tools.includes(action.name) && !delegate.tools.length)
+    const hours=options.hours??600
+    const totals=offer(hours)
+    valid(localOnly || hours===600)
+    const fixture='gpu'+hours
+    const scope=tool=>({...tool,parameters:{...tool.parameters,properties:{fixture:{type:'string',enum:[fixture]},request:{type:'string',maxLength:512}}}})
     const trace = []
     function record(text) {
       trace.push(text)
@@ -276,39 +297,61 @@ export async function runLive(options) {
           name: 'offer_totals', strict: true, schema: delegate.output_schema
         } }
       }
+      if(native||custom||router===GEMINI){
+        body.stream=false
+        delete body.parallel_tool_calls
+        delete body.response_format
+      }
+      const payload=native?nativeRequest(body):body
       // Bound input by UTF-8 bytes plus 1,024 units of framing allowance.
       // Charge the full reservation, including on ambiguous transport failures.
-      budget(ledger.calls < LIMITS.calls && bytes(body).length <= 3072 &&
+      budget(ledger.calls < LIMITS.calls && bytes(payload).length <= 3072 &&
         ledger.input + 4096 <= LIMITS.input && ledger.output + 256 <= LIMITS.output)
       ctx.check()
       ledger.calls++
       ledger.input += 4096
       ledger.output += 256
-      const result = await request(router + '/chat/completions', ctx, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key.trim() },
-        body: JSON.stringify(body)
-      })
-      const reply = await completion(result, ctx, tool)
+      let reply
+      if(body.stream){
+        const result=await request(router+'/chat/completions',ctx,{
+          method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key.trim()},body:JSON.stringify(payload)
+        })
+        reply=await completion(result,ctx,tool)
+      }else{
+        let response
+        if(custom)response=await customRequest(router,key.trim(),payload,ctx.active)
+        else{
+          const auth=native?{'x-api-key':key.trim(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+key.trim()}
+          const r=await request(router+(native?'/messages':'/chat/completions'),ctx,{
+            method:'POST',headers:{'Content-Type':'application/json',...auth},body:JSON.stringify(payload)
+          })
+          let text=''
+          for await(const chunk of read(r,131072,ctx))text+=chunk
+          response=JSON.parse(text)
+        }
+        const output=parseReply(response,native,Boolean(tool))
+        reply=tool?checkedCall(tool,output):output
+      }
       requireThat(!tool || !reply.id.includes(key.trim()), 'tool', 'Unsafe tool identifier.')
       return reply
     }
 
-    record('Approved ' + model + ' at ' + router + '.')
-    const messages = [{ role: 'system', content: desk.instructions }, { role: 'user', content: task }]
-    const proposal = await modelStep(messages, action)
+    record('Approved ' + (providerList[router]??'custom gateway') + ' at ' + router + '.')
+    const query=task.replaceAll('600',String(hours))
+    const messages = [{ role: 'system', content: desk.instructions.replaceAll('gpu600',fixture) }, { role: 'user', content: query }]
+    const proposal = await modelStep(messages, scope(action))
     ctx.check()
     budget(ledger.actions < LIMITS.actions)
     ledger.actions++
-    const receipt = action.handler(JSON.parse(proposal.function.arguments))
-    record('Read-only action checked gpu600. Aurora $360, Orbit $348.')
+    const receipt = hours===600?action.handler(JSON.parse(proposal.function.arguments)):totals
+    record('Read-only action checked '+fixture+'. Aurora $'+receipt.aCents/100+', Orbit $'+receipt.bCents/100+'.')
     messages.push({ role: 'assistant', content: null, tool_calls: [proposal] },
       { role: 'tool', tool_call_id: proposal.id, content: JSON.stringify(receipt) })
-    const call = await modelStep(messages, { name, ...delegate.function })
+    const call = await modelStep(messages, scope({ name, ...delegate.function }))
     record('Delegated ' + JSON.parse(call.function.arguments).fixture + ' to ' + name + '.')
     // The child sees the public fixture only. No caller history, action output
     // or private context enters its independent calculation.
-    const answer = await modelStep([{ role: 'system', content: delegate.instructions }, { role: 'user', content: task }])
+    const answer = await modelStep([{ role: 'system', content: delegate.instructions }, { role: 'user', content: query }])
     let result
     try { result = JSON.parse(answer) } catch {}
     requireThat(result && Object.keys(result).length === Object.keys(receipt).length &&

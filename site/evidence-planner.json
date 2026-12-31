@@ -1,0 +1,5 @@
+{
+  "archive": {"root":"catalog-nov","month":11,"blockHours":100,"blockCents":4200,"fixedUSD":96},
+  "current": {"root":"catalog-dec","month":12,"blockHours":100,"blockCents":4200,"fixedUSD":96},
+  "distinct": {"root":"invoice-dec","month":12,"blockHours":100,"blockCents":4200,"fixedUSD":96}
+}

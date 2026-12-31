@@ -10,7 +10,7 @@ createServer(async(req,res)=>{
  if(!type||!/^[-a-z0-9_.]+$/i.test(file)||!['GET','HEAD'].includes(req.method))return res.writeHead(404).end()
  try{
  const bytes=await readFile(new URL(dir+'/'+file,import.meta.url))
- const policy=file==='model-worker.mjs'?{'Content-Security-Policy':"default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co; worker-src 'none';"}:{}
+ const policy=file==='gateway.mjs'?{'Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src https:;"}:file==='model-worker.mjs'?{'Content-Security-Policy':"default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co; worker-src 'none';"}:{}
  res.writeHead(200,{...headers,...policy,'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'}).end(bytes)
  }catch{res.writeHead(404).end()}
 }).listen(port,'127.0.0.1',()=>console.log(dir,'http://127.0.0.1:'+port))

@@ -1,12 +1,14 @@
 // One fictional December decision. Dates and source IDs are declared fixture metadata.
 import {evolve,rng} from './search.mjs'
+import {collectClaims} from './evidence-sources.mjs'
 export const issuer=Object.freeze({root:'orbit-dec',month:12,rate:42,fee:120})
 export const archived=Object.freeze({root:'catalog-nov',month:11,rate:42,fee:96})
 const renewed={...archived,root:'catalog-dec',month:12}
 export const agents=['Scout','Broker','Planner']
 export const cases={
  stale:'Expired quote',missing:'Issuer removed',conflict:'Two current prices',
- current:'Current catalog',backup:'Reserve available',outage:'Issuer outage'
+ current:'Current catalog',backup:'Reserve available',outage:'Issuer outage',
+ echo:'Strict · One shared source',distinct:'Strict · Three sources'
 }
 function requireThat(ok){if(!ok)throw Error('Evidence did not match the reviewed scenario. No recommendation.')}
 export function parseCard(card){
@@ -68,16 +70,36 @@ function byId(id){
  requireThat(id===trained().id)
  return trained()
 }
-export function decision(k,id=study.id){
+export function decision(k,id=study.id,records){
  requireThat(Object.hasOwn(cases,k))
- const desk=['current','conflict'].includes(k)?renewed:archived
- const claims=agents.map(agent=>({agent,root:desk.root,quote:desk.rate*600+desk.fee*100}))
- const roots=new Map(claims.map(claim=>[claim.root,desk]))
- const fresh=[...roots.values()].filter(card=>card.month===12)
- const context=fresh.length?(k==='conflict'?'conflict':'current'):
-   k==='missing'?'missing':slot[k]===4?'backup':'stale'
- const plan=choose(byId(id),context)
+ const strict=k==='echo'||k==='distinct'
+ const desk=strict||['current','conflict'].includes(k)?renewed:archived
+ const claims=collectClaims(k,records)
+ const roots=new Set(claims.map(claim=>claim.root))
+ const matches=claims.every(c=>c.month===desk.month&&c.quote===desk.rate*600+desk.fee*100)
+ const policy=byId(id)
+ const plan=!matches||strict&&roots.size<3?[]:choose(policy,strict?'current':k)
  return {desk,claims,sources:roots.size,plan:[...plan]}
+}
+// Never substitute a backup for a validation failure, a denial or a cancellation.
+export async function tryChannels(k,id,signal,load){
+ const {plan}=decision(k,id)
+ const attempts=[]
+ for(const step of plan){
+  signal.throwIfAborted()
+  attempts.push(step)
+  if(step==='issuer'&&k==='outage')continue
+  try{
+   const value=await load(step)
+   signal.throwIfAborted()
+   return {value,attempts}
+  }catch(error){
+   signal.throwIfAborted()
+   const offline=error.code==='transport'||(error.code==='http'&&/HTTP 5\d\d\./.test(error.message))
+   if(!offline||k!=='backup'||attempts.length>=plan.length)throw error
+  }
+ }
+ throw Error('No authorized source available.')
 }
 export function source(k,step){
  requireThat(decision(k).plan.includes(step))
@@ -101,15 +123,23 @@ export function resolveBill(k,step,raw){
 }
 export function receipt(k,id,attempts,raw){
  const {plan,claims,desk}=decision(k,id)
- const expected=k==='outage'&&plan[0]==='issuer'?plan:plan.slice(0,1)
+ const failed=k==='outage'||(k==='backup'&&attempts.length===2)
+ const expected=failed&&(k==='backup'||plan[0]==='issuer')?plan:plan.slice(0,1)
  requireThat(plan.length&&JSON.stringify(expected)===JSON.stringify(attempts))
  const step=attempts.at(-1)
  const values=Object.fromEntries(['hours','rate','fee'].map(key=>[key,raw[key]]))
- return {version:'esp-proof-1',scenario:k,policy:id,claims,desk,plan,attempts,card:source(k,step),values,...resolveBill(k,step,values)}
+ const recovery=attempts.length<2?null:k==='outage'?'simulated':'observed'
+ return {version:'esp-proof-2',scenario:k,recovery,policy:id,claims,desk,plan,attempts,card:source(k,step),values,...resolveBill(k,step,values)}
 }
 export function replay(r){
  const result=receipt(r.scenario,r.policy,r.attempts,r.values)
- requireThat(JSON.stringify(r)===JSON.stringify(result))
+ let expected=result
+ if(r.version==='esp-proof-1'){
+  requireThat(!['distinct','echo'].includes(r.scenario)&&result.recovery!=='observed')
+  const {recovery,...legacy}=result
+  expected={...legacy,version:'esp-proof-1',claims:legacy.claims.map(({agent,root,quote})=>({agent,root,quote}))}
+ }
+ requireThat(JSON.stringify(r)===JSON.stringify(expected))
  return result
 }
 export function benchmark(){
@@ -146,7 +176,7 @@ function scorePolicy(policy,tests){
 // Refit for the observed outage class. Validation never participates in evolution.
 export function challenge(proof){
  const r=replay(proof)
- requireThat(r.policy===study.id&&r.scenario==='outage'&&r.attempts.join()==='issuer,reserve')
+ requireThat(r.policy===study.id&&['outage','backup'].includes(r.scenario)&&r.attempts.join()==='issuer,reserve')
  const candidate=trained()
  const tests=samples(6317,500,true),normal=samples(7363,500)
  const before=scorePolicy(study,tests),after=scorePolicy(candidate,tests)
@@ -155,4 +185,27 @@ export function challenge(proof){
  const canApply=unchanged&&after.unsafe===0&&trade.unsafe===0&&after.correct>=before.correct&&
   after.calls<before.calls&&trade.correct>=base.correct&&trade.calls<=base.calls*1.1&&candidate.genes[4]==='4'
  return {before,after,base,trade,candidate,canApply}
+}
+
+// Both fixed direct orders and an online selector see identical paired outcomes.
+// Switch between the two approved orderings only after successful failover.
+export function channelTrial(seed=8603){
+ const random=rng(seed)
+ const stream=Array.from({length:1000},(_,i)=>{
+  const phase=Math.floor(i/250)
+  const outage=phase%2===1
+  return {phase,k:'backup',fee:120,up:random()>(outage?.8:.055),spare:random()>.22}
+ })
+ return ['Direct · issuer','Direct · reserve','ESP · switch on recovery'].map((name,i)=>{
+  let order=i===1?4:3
+  const row={name,calls:0,correct:0,held:0,regimes:[0,0,0,0]}
+  for(const x of stream){
+   const r=follow(plans[order],x)
+   row.calls+=r.calls
+   row.regimes[x.phase]+=r.calls
+   row[r.fee===x.fee?'correct':'held']++
+   if(i===2&&r.calls===2&&r.fee!==null)order=order===3?4:3
+  }
+  return row
+ })
 }
