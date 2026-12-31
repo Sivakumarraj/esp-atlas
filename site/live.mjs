@@ -3,7 +3,7 @@
 // tool edges). After reviewing a change, SHA-256 the UTF-8 JSON.stringify(graph).
 const pins = {
   atlas: '4e4d5c772a38915c112a8b93428c672a934116fca2f5806db08d8b568290c01f',
-  offer_audit: '7948ca9c07b476721a93f2c0853bb5556b300638bd46aeabd1f1786eaa9f60a8'
+  offer_audit: '2f7c172e75c73dc3e7b91dd6ce07cba3518f4df8bac56ee53652ec58b810a247'
 }
 const productionPeer = 'https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site'
 const caller = globalThis.location?.origin ?? 'http://127.0.0.1:8787'
@@ -106,7 +106,9 @@ async function graph(origin, name, front, ctx) {
     !('coded_tools' in meta) && meta.peer_policy?.mode === 'closed')
   const data = await artifact(new URL(entry.hocon, origin + '/').href, ctx)
   const digest = await crypto.subtle.digest('SHA-256', bytes(data))
-  valid(Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('') === pins[name])
+  const hash=Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+  // During upgrades the previous reviewed auditor can still serve the API workflow.
+  valid(hash === pins[name] || (name==='offer_audit' && hash==='7948ca9c07b476721a93f2c0853bb5556b300638bd46aeabd1f1786eaa9f60a8'))
   return { data, meta }
 }
 
@@ -208,6 +210,36 @@ const action = {
   }
 }
 const task = 'Which GPU plan costs less for 600 hours? Include one month of fees. Compare both plans in USD. Fixture gpu600. A: Aurora $0.60/hour, $0 fee. B: Orbit $0.42/hour, $96 fee.'
+
+// The caller binds the same pinned network and read-only action used by API inference.
+// Questions come from the immutable graph, never from a visitor-edited peer object.
+export async function bindDevice({peer,ledger,signal,hours}){
+  const state=attempts.get(ledger)
+  valid(state && !state.busy && !state.bound && !signal?.aborted)
+  valid(Number.isSafeInteger(hours) && hours>=1 && hours<=744)
+  valid(peer ? state.peer===peer && hours===600 : !state.peer)
+  state.bound=true
+  const local=state.local??await home({active:signal,check:()=>signal?.throwIfAborted()})
+  const [desk,calculator]=local.tools
+  const network=peer?state.remote:local
+  const delegate=peer?network.tools[0]:calculator
+  valid(desk.tools.includes(peer?network.name:delegate.name) && desk.tools.includes(action.name))
+  const partner=peer?network.metadata.browser_audit:null
+  valid(!peer||partner?.fixture==='gpu600')
+  return {
+    partner,agent:delegate.name,
+    verify(result){
+      signal?.throwIfAborted()
+      budget(ledger.actions===0)
+      ledger.actions++
+      const reference=hours===600?action.handler({fixture:'gpu600'}):{
+        aCents:hours*60,bCents:hours*42+9600,winner:18*hours<9600?'A':'B',differenceCents:Math.abs(9600-18*hours)
+      }
+      valid(delegate.output_schema.required.every(field=>reference[field]===result[field]))
+      return result
+    }
+  }
+}
 
 export async function runLive(options) {
   const { ledger, key, peer, model = MODELS[0], router = ROUTER, localOnly = false, onEvent } = options

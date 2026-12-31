@@ -9,7 +9,7 @@
 <header>
 <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(45 18 18)"/><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(-45 18 18)"/></g><circle cx="18" cy="18" r="3" fill="currentColor"/></svg>ESP Atlas</div>
 <nav aria-label="Explore decision"><button data-view="map"><i data-icon="map"></i>Route Map</button><button data-view="lab"><i data-icon="plot"></i>Tradeoff Lab</button><button data-view="trail"><i data-icon="trail"></i>Decision Trail</button></nav>
-<div class="mode"><button id="study"><i data-icon="book"></i>Study</button><button id="live" aria-controls="livePanel"><i data-icon="globe"></i>Live model</button></div>
+<div class="mode"><button id="study"><i data-icon="book"></i>Study</button><button id="live" aria-controls="livePanel">API model</button><button id="judge" aria-controls="freePanel">Free AI</button></div>
 </header>
 <main>
 <section class="top">
@@ -30,11 +30,28 @@
 <footer><span id="meter" role="status"></span><span class="hint">Key-free simulation · No external calls</span><button id="reset"><i data-icon="reset"></i>New attempt</button></footer>
 </main>
 <dialog id="details" aria-labelledby="heading"><button class="close" aria-label="Close" id="close">×</button><div id="content"></div></dialog>
+<dialog id="freePanel" aria-labelledby="freeTitle">
+<button class="close" id="closeFree" aria-label="Close free AI">×</button>
+<div class="kicker">On-device · No key needed</div>
+<h2 id="freeTitle">Can AI read the bill?</h2>
+<p>Run FLAN-T5 Small on your device. It reads usage and pricing terms. A calculator checks the result against the source.</p>
+<div class="box">
+<label for="hours">GPU hours this month · 1 to 744</label>
+<div class="hours"><input id="hours" type="number" inputmode="numeric" value="600" min="1" max="744" step="1"><button data-hours="200">200 h</button><button data-hours="600">600 h</button></div>
+<p>Aurora charges 60¢ per hour with no fee. Orbit charges 42¢ per hour and $96 per month.</p>
+<label class="optin"><input type="checkbox" id="withPeer"><span>Load the independent offer auditor for 600 hours</span></label>
+<p class="tiny" id="peerNotice"></p>
+</div>
+<p class="tiny" id="fetchNotice">First run downloads roughly 120 MB from Hugging Face and jsDelivr. They receive normal web requests including your IP. Only fictional data is used. Inference stays here. No API fees or paid fallback.</p>
+<button class="primary" id="runFree">Allow download &amp; run free AI</button>
+<button id="stopFree" hidden>Cancel run</button>
+<div id="freeResult" role="status" aria-live="polite"></div>
+</dialog>
 <dialog id="livePanel" aria-labelledby="liveTitle">
 <button class="close" id="closeLive" aria-label="Close live model">×</button>
 <div class="kicker">Open Agentic Web · Unranked</div>
 <h2 id="liveTitle">Verify a GPU offer</h2>
-<p>Live recommendations are paused until we have comparable model evidence. You can test this workflow separately. The local benchmark stays unchanged.</p>
+<p>This optional API route can incur charges. For a free on-device run, close this panel and select Free AI. Neither live workflow affects benchmark scores.</p>
 <div class="box"><b>01 &nbsp; Choose a network</b>
 <p>Use the local network, or inspect the read-only offer auditor on a second site. Its agents run here in your browser.</p>
 <button id="load">Load partner network</button>
@@ -50,4 +67,5 @@
 <div id="events" role="status"></div>
 </dialog>
 <noscript>This experiment requires JavaScript.</noscript>
-<script type="module" src="./app.mjs"></script></body></html>
+<script type="module" src="./app.mjs"></script>
+<script type="module" src="./judge.mjs"></script></body></html>

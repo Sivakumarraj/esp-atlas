@@ -2,7 +2,12 @@
   "name": "offer_audit",
   "front_man": "price_auditor",
   "metadata": {
-    "description": "Recalculate the fictional GPU offers independently."
+    "description": "Recalculate the fictional GPU offers independently.",
+    "browser_audit": {
+      "fixture": "gpu600",
+      "rate": "How many cents per hour does the customer pay?",
+      "fee": "What is the monthly fee in dollars?"
+    }
   },
   "tools": [
     {

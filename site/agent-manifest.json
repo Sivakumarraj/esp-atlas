@@ -12,6 +12,13 @@
     "model": "gpt-4o-mini",
     "publisher_funded": false
   },
+  "browser_inference": {
+    "model": "Xenova/flan-t5-small",
+    "revision": "311454e83bc784267fd7eef5940ee854144abbec",
+    "runtime": "WebAssembly",
+    "requires_key": false,
+    "entry": "judge.mjs"
+  },
   "peer_policy": {
     "mode": "closed"
   },
