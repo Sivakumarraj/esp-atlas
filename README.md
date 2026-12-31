@@ -1,12 +1,12 @@
 # ESP Atlas
 
-**[Try the evidence map](https://esp-atlas.leftmarshmallow2048.chatgpt.site/evidence.html)** · [Reproduce the experiments](EVIDENCE.md) · [Open the network definition](site/atlas.network.json)
+**[Try the evidence map](https://esp-atlas.victoriousopal16.chatgpt.site/evidence.html)** · [Reproduce the experiments](EVIDENCE.md) · [Open the network definition](site/atlas.network.json)
 
 Three readers calculate GPU bills from hourly, daily and block prices. Their source records can point to one expired tariff. Ask the issuer for new terms, remove the issuer, or make two prices conflict. Train a reversible lookup policy in the outage exercise. Model extraction runs on-device after consent. The evidence case is separate from the original 288-task route lab below.
 
 **Would you spend 27 more calls for two more correct answers?** ESP Atlas lets you compare the choices of an evolutionary routing policy with simpler strategies, then inspect how each answer was checked.
 
-[Open the interactive atlas](https://esp-atlas.leftmarshmallow2048.chatgpt.site/) · [Research protocol and results](RESEARCH.md) · [Partner manifest](https://esp-atlas-peer.victoriousopal16.chatgpt.site/agent-manifest.json)
+[Open the interactive atlas](https://esp-atlas.victoriousopal16.chatgpt.site/) · [Research protocol and results](RESEARCH.md) · [Partner manifest](https://esp-atlas-peer.victoriousopal16.chatgpt.site/agent-manifest.json)
 
 ![Route Map showing the two-step GPU price comparison](docs/route-map.png)
 

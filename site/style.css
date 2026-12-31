@@ -36,3 +36,5 @@ dialog,#livePanel{width:min(570px,94vw);border-radius:20px;border:1px solid #375
 #passport a{color:var(--blue)}
 #passport button,#passport select{margin:10px 0}
 #passport .close{margin:0}
+
+#lastRun:not([hidden]){display:block;padding:10px 16px;text-align:center;color:var(--mint);background:#0c3338;font-weight:600}

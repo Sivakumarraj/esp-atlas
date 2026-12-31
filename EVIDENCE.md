@@ -1,6 +1,6 @@
 # ESP Atlas · Evidence map protocol
 
-[Judge website](https://esp-atlas.leftmarshmallow2048.chatgpt.site/) · [Evidence map](https://esp-atlas.leftmarshmallow2048.chatgpt.site/evidence.html) · [Manifest](https://esp-atlas.leftmarshmallow2048.chatgpt.site/agent-manifest.json) · [Browser runtime](https://esp-atlas.leftmarshmallow2048.chatgpt.site/live.mjs) · [Peer network](https://esp-atlas-peer.victoriousopal16.chatgpt.site/offer_audit.network.json)
+[Judge website](https://esp-atlas.victoriousopal16.chatgpt.site/) · [Evidence map](https://esp-atlas.victoriousopal16.chatgpt.site/evidence.html) · [Manifest](https://esp-atlas.victoriousopal16.chatgpt.site/agent-manifest.json) · [Browser runtime](https://esp-atlas.victoriousopal16.chatgpt.site/live.mjs) · [Peer network](https://esp-atlas-peer.victoriousopal16.chatgpt.site/offer_audit.network.json)
 
 ## What a judge can reproduce
 

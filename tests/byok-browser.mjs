@@ -63,6 +63,8 @@ try{
   assert.equal(calls,3)
   assert.equal(await page.inputValue('#key'),'')
   await page.click('#closeLive')
+  assert.match(await page.innerText('#lastRun'),/Verified 200 h.*Aurora saves/)
+  assert(!(await page.innerText('#lastRun')).includes(token))
   console.log('PASS intercepted',name,'3 calls · 200 hours')
  }
  assert.deepEqual(errors,[])

@@ -81,10 +81,16 @@ $('start').onclick=async()=>{
  if(router===ROUTER)router=otariRegion(token)
  if(!token){$('events').textContent='A visitor key is required. No model was called.';return}
  const {signal}=controller
+ $('lastRun').hidden=true
  busy(true);running=true
  $('events').textContent='Running '+(peer?'partner':'local')+' workflow…'
  try{
  const r=await runLive({hours,consent:true,signal,ledger,peer,localOnly:!peer,key:token,router,confirmedBase,onEvent:t=>{if(!signal.aborted)$('events').textContent+='\n'+t}})
+ if(!signal.aborted&&r.pass){
+  const amount=n=>'$'+(n/100).toFixed(2)
+  $('lastRun').textContent=(providerList[$('router').value]||'Custom')+' · Verified '+hours+' h · Aurora '+amount(r.aCents)+' · Orbit '+amount(r.bCents)+' · '+(r.winner==='B'?'Orbit':'Aurora')+' saves '+amount(r.differenceCents)+' · '+ledger.calls+' requests'
+  $('lastRun').hidden=false
+ }
  if(!signal.aborted&&r.pass)$('events').textContent+='\nVerified · '+(r.winner==='B'?'Orbit':'Aurora')+' costs $'+r.differenceCents/100+' less.'
  }catch(e){if(!signal.aborted)$('events').textContent+='\n'+e.message}
  finally{if(!signal.aborted){running=false;clear();$('events').textContent+='\n'+usage()+' Close for a new attempt.'}}
