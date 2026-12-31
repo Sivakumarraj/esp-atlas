@@ -1,4 +1,4 @@
-import {providerList,customBase} from './providers.mjs'
+import {otariRegion,providerList,customBase} from './providers.mjs'
 import {loadPeer,runLive,newLedger,PEER,ROUTER,LIMITS} from './live.mjs'
 const $=id=>document.getElementById(id)
 let token='',peer,ledger,controller,running=false
@@ -18,7 +18,7 @@ function switchProvider(){
  const router=$('router').value
  if(router!==activeRouter){resetDestination();activeRouter=router}
  $('customPanel').hidden=router!=='custom'
- $('disclosure').textContent='Allow up to '+LIMITS.calls+' requests to '+(router==='custom'?'your confirmed gateway':router)+'. Only this provider receives your key, public offer details and tool results. '+(router===ROUTER?'Free model pool only. Availability varies.':'Provider charges may apply.')+' No automatic fallback. Closing clears your key. One action, one partner, depth 2, 60 seconds.'
+ $('disclosure').textContent='Allow up to '+LIMITS.calls+' requests to '+(router===ROUTER?otariRegion(token):router==='custom'?'your confirmed gateway':router)+'. Only this provider receives your key, public offer details and tool results. '+(router==='https://openrouter.ai/api/v1'?'Free model pool only. Availability varies.':'Provider charges may apply.')+' No automatic fallback. Closing clears your key. One action, one partner, depth 2, 60 seconds.'
 }
 $('router').onchange=switchProvider
 function clear(){
@@ -27,6 +27,7 @@ function clear(){
 function save(){
  token=$('key').value.trim()
  $('key').value=''
+ switchProvider()
  $('saved').textContent=token?'Ready for this attempt':'Enter a key first'
 }
 function close(){
@@ -77,6 +78,7 @@ $('start').onclick=async()=>{
   confirmedBase=router
  }
  if($('key').value)save()
+ if(router===ROUTER)router=otariRegion(token)
  if(!token){$('events').textContent='A visitor key is required. No model was called.';return}
  const {signal}=controller
  busy(true);running=true

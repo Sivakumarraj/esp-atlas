@@ -1,6 +1,10 @@
+export const OTARI='https://api.otari.ai/api/v1'
+export const OTARI_EU='https://eu.api.otari.ai/api/v1'
+export const otariRegion=key=>key.startsWith('otk_v1_eu_')?OTARI_EU:OTARI
 export const ANTHROPIC='https://api.anthropic.com/v1'
 export const GEMINI='https://generativelanguage.googleapis.com/v1beta/openai'
 export const providerList=Object.freeze({
+ [OTARI]:'Mozilla Otari',
  [GEMINI]:'Gemini',
  [ANTHROPIC]:'Anthropic',
  'https://api.openai.com/v1':'OpenAI',
@@ -12,7 +16,7 @@ export function customBase(value){
  const h=url.hostname
  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.port||
     !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)||/\.(internal|local|localhost|chatgpt\.site)$/.test(h)||
-    Object.keys(providerList).some(key=>new URL(key).hostname===h)||h==='worldwideagenticweb.org'||
+    Object.keys(providerList).some(key=>new URL(key).hostname===h)||h==='eu.api.otari.ai'||h==='worldwideagenticweb.org'||
     !/^\/[a-z0-9_./-]*$/i.test(url.pathname))
   throw Error('Use a dedicated public HTTPS gateway without credentials or query parameters.')
  return url.href.replace(/\/+$/,'')

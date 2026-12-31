@@ -9,8 +9,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'C:/Prog
 try{
  const context=await browser.newContext({viewport:{width:390,height:844}})
  const page=await context.newPage()
- const providers={'OpenRouter':'openrouter.ai','OpenAI':'api.openai.com','Gemini':'generativelanguage.googleapis.com','Anthropic':'api.anthropic.com','Custom':'gateway.example'}
- const token='test-only-visitor'
+ const providers={'Mozilla Otari':'api.otari.ai','Otari EU':'eu.api.otari.ai','OpenRouter':'openrouter.ai','OpenAI':'api.openai.com','Gemini':'generativelanguage.googleapis.com','Anthropic':'api.anthropic.com','Custom':'gateway.example'}
+ let token='test-only-visitor'
  let current='',calls=0
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
@@ -38,10 +38,11 @@ try{
  })
  await page.goto(base)
  for(const name of Object.keys(providers)){
-  current=name;calls=0
+  current=name;calls=0;token=name==='Otari EU'?'otk_v1_eu_'+'test':name==='Mozilla Otari'?'otk_'+'test':'test-only-visitor'
   await page.click('#live')
   assert.equal(await page.locator('#model').count(),0)
-  await page.selectOption('#router',{label:name})
+  assert.equal(await page.inputValue('#router'),'https://api.otari.ai/api/v1')
+  await page.selectOption('#router',{label:name==='Otari EU'?'Mozilla Otari':name})
   await page.fill('#apiHours','200')
   if(name==='Custom'){
    await page.fill('#gateway','https://gateway.example/v1')
@@ -50,7 +51,7 @@ try{
    await page.check('#trust')
   }
   assert(await page.evaluate(()=>document.querySelector('#livePanel').scrollWidth<=document.querySelector('#livePanel').clientWidth+1))
-  if(name==='OpenRouter')await page.screenshot({path:dir+'/byok.png'})
+  if(name==='Mozilla Otari')await page.screenshot({path:dir+'/byok.png'})
   await page.fill('#key',token)
   await page.click('#save')
   await page.click('#start')

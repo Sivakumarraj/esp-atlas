@@ -1,4 +1,4 @@
-import {ANTHROPIC,GEMINI,providerList,customBase,nativeRequest,parseReply,customRequest} from './providers.mjs'
+import {OTARI,OTARI_EU,otariRegion,ANTHROPIC,GEMINI,providerList,customBase,nativeRequest,parseReply,customRequest} from './providers.mjs'
 // Offer execution uses reviewed data-only graphs. The read-only external network inspector is separate.
 // Release pins cover the complete graph (instructions, permissions, schemas and
 // tool edges). After reviewing a change, SHA-256 the UTF-8 JSON.stringify(graph).
@@ -9,10 +9,12 @@ const pins = {
 const productionPeer = 'https://esp-atlas-peer.victoriousopal16.chatgpt.site'
 const caller = globalThis.location?.origin ?? 'http://127.0.0.1:8787'
 export const PEER = caller === 'http://127.0.0.1:8787' ? 'http://127.0.0.1:8788' : productionPeer
-export const ROUTER = 'https://openrouter.ai/api/v1'
-export const MODELS = Object.freeze(['openrouter/free'])
+export const ROUTER = OTARI
+export const MODELS = Object.freeze(['alibaba/qwen3.8-flash'])
 export const providers = Object.freeze({
   [ROUTER]: MODELS,
+  [OTARI_EU]: MODELS,
+  'https://openrouter.ai/api/v1': Object.freeze(['openrouter/free']),
   [ANTHROPIC]:Object.freeze(['claude-haiku-4-5']),
   [GEMINI]:Object.freeze(['gemini-helium']),
   'https://api.openai.com/v1': Object.freeze(['gpt-4o-mini','gpt-4.1-mini'])
@@ -267,6 +269,8 @@ export async function runLive(options) {
     const native=router===ANTHROPIC
     requireThat(custom ? model==='default' : Object.hasOwn(providers,router) && providers[router].includes(model), 'router', 'Select a permitted router and model.')
     requireThat(typeof key === 'string' && /^[!-~]{1,512}$/.test(key.trim()), 'key', 'Provide a valid key for the selected provider.')
+    if(router===OTARI||router===OTARI_EU)requireThat(key.trim().startsWith('otk_')&&router===otariRegion(key.trim()),'key','Check your Mozilla Otari key and region.')
+    else requireThat(!key.trim().startsWith('otk_'),'key','Select Mozilla Otari for this key.')
     budget(!ledger.calls && !ledger.actions && !ledger.input && !ledger.output)
     valid(localOnly === true || (localOnly === false && peer && ctx.state.peer === peer))
     const local = ctx.state.local ?? await home(ctx)
@@ -297,6 +301,7 @@ export async function runLive(options) {
           name: 'offer_totals', strict: true, schema: delegate.output_schema
         } }
       }
+      if(router===OTARI||router===OTARI_EU){delete body.parallel_tool_calls;delete body.response_format}
       if(native||custom||router===GEMINI){
         body.stream=false
         delete body.parallel_tool_calls
@@ -336,7 +341,7 @@ export async function runLive(options) {
       return reply
     }
 
-    record('Approved ' + (providerList[router]??'custom gateway') + ' at ' + router + '.')
+    record('Approved ' + (router===OTARI_EU?'Mozilla Otari EU':providerList[router]??'custom gateway') + ' at ' + router + '.')
     const query=task.replaceAll('600',String(hours))
     const messages = [{ role: 'system', content: desk.instructions.replaceAll('gpu600',fixture) }, { role: 'user', content: query }]
     const proposal = await modelStep(messages, scope(action))

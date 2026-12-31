@@ -7,9 +7,9 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://openrouter.ai/api/v1",
-    "byok_router": "https://openrouter.ai/api/v1",
-    "model": "openrouter/free",
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "model": "alibaba/qwen3.8-flash",
     "publisher_funded": false
   },
   "browser_inference": {

@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert'
 import fs from 'node:fs'
 const {chromium}=createRequire(import.meta.url)('playwright-core')
 const valid = { aCents: 36000, bCents: 34800, winner: 'B', differenceCents: 1200 }
-const key = 'visitor-only-credential'
+const key = 'otk_'+'visitor-only-credential'
 const fixture = { fixture: 'gpu600' }
 
 function stream(tool, args = fixture) {
@@ -66,7 +66,7 @@ try{
  if(width===1440){
  await click('#start');assert.match(await p.innerText('#events'),/required/)
  const replies=[stream('website_verify_offers'),stream('offer_audit'),stream(null,valid)]
- await p.route('https://openrouter.ai/**',async route=>{
+ await p.route('https://api.otari.ai/**',async route=>{
  assert.equal(route.request().headers().authorization,'Bearer '+key)
  assert(!route.request().postData().includes(key))
  await route.fulfill({contentType:'text/event-stream',body:replies.shift(),headers:{'Access-Control-Allow-Origin':'*'}})
@@ -77,15 +77,15 @@ try{
  assert.equal(await p.inputValue('#key'),'')
  assert.equal(replies.length,0)
  await click('#closeLive');await click('#live')
- await p.unroute('https://openrouter.ai/**')
+ await p.unroute('https://api.otari.ai/**')
  let sent=0, release
  const paused=new Promise(resolve=>{release=resolve})
- await p.route('https://openrouter.ai/**',async route=>{
+ await p.route('https://api.otari.ai/**',async route=>{
  sent++
  await paused
  await route.fulfill({contentType:'text/event-stream',body:stream('website_verify_offers'),headers:{'Access-Control-Allow-Origin':'*'}}).catch(()=>{})
  })
- await p.fill('#key',key);await click('#save');await Promise.all([p.waitForRequest('https://openrouter.ai/**'),click('#start')])
+ await p.fill('#key',key);await click('#save');await Promise.all([p.waitForRequest('https://api.otari.ai/**'),click('#start')])
  await click('#clear');release();await p.waitForTimeout(430);assert.equal(sent,1);assert.match(await p.innerText('#events'),/Cancelled/)
  await click('#closeLive');await click('#live')
  await p.route('**/links.json',async r=>{await new Promise(resolve=>setTimeout(resolve,250));await r.continue().catch(()=>{})})
