@@ -1,5 +1,20 @@
 # ESP Atlas
 
+## Try the personal agent
+
+Open [the live map](https://esp-atlas.victoriousopal16.chatgpt.site/). Keep the 600-hour example and $350 ceiling. Choose **Plan & run**, allow the auditor and approve the local model download. The browser loads the second site's graph, runs its questions locally and checks both bills. Orbit costs $348. Choose **Check December rates** and approve a new tariff read. Orbit now costs $372 and Aurora costs $360. Neither meets the original limit. These are fictional catalogs with a deliberate change in monthly fees.
+
+- Free arithmetic validates prices without inference. It checks the partner schema if selected. Free AI uses FLAN-T5 Small. BYOK can consume provider credits and requires explicit action. Ollama summaries require a running local server, a local text model and browser permission for this origin. Summaries never control the decision.
+- The task parser accepts constrained English. Select a map location to see an example. Events and resources follow the organizer's published MCP chain. Weather requests send a supported city's coordinates to Open-Meteo. Use public HTTPS for the organizer's site. Network access from loopback can be denied.
+- **Build an agent** creates a local template for one of four reviewed tasks. Test it, save it, or copy the JSON into another browser. Templates cannot load arbitrary code, URLs or tools. Agent names and task parameters persist locally. Budgets and keys are excluded.
+- Live GPU routing compares eligible local and peer paths using audit coverage and extra graph loads. Peer support is limited to 600 hours. NSGA-II remains in the simulated route lab and experimental policy training. An unavailable graph can be replaced by the local path with permission. A failed model check stops the run.
+- Replay recomputes GPU totals without reusing private limits. Source excerpts and activity histories are archival and unauthenticated. No purchase occurs.
+
+### Additional Chrome checks
+
+Run node tests/mission-browser.mjs and node tests/journey-browser.mjs after starting serve.mjs. Set BASE to the public origin without a trailing slash, and READS=1 for live weather, publisher and on-device tests. Default journey tests intercept Otari and Ollama. Set CHROME to your Chrome binary outside Windows. The [official public report](docs/stage-1-public.txt) includes a real Otari P2 request. The checker used the local agent path. Separate Chrome tests exercised the second site.
+
+
 **[Try the evidence map](https://esp-atlas.victoriousopal16.chatgpt.site/evidence.html)** · [Reproduce the experiments](EVIDENCE.md) · [Open the network definition](site/atlas.network.json)
 
 Three readers calculate GPU bills from hourly, daily and block prices. Their source records can point to one expired tariff. Ask the issuer for new terms, remove the issuer, or make two prices conflict. Train a reversible lookup policy in the outage exercise. Model extraction runs on-device after consent. The evidence case is separate from the original 288-task route lab below.

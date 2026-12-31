@@ -4,7 +4,7 @@
 <title>ESP Atlas · Agent selection lab</title>
 <meta name="description" content="Compare agent workflows, inspect the evidence and run a reproducible browser benchmark.">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
-</head>
+<link rel="stylesheet" href="mission.css"></head>
 <body>
 <header>
 <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(45 18 18)"/><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(-45 18 18)"/></g><circle cx="18" cy="18" r="3" fill="currentColor"/></svg>ESP Atlas</div>
@@ -12,6 +12,35 @@
 <div class="mode"><button id="study"><i data-icon="book"></i>Study</button><button id="live" aria-controls="livePanel">API key · BYOK</button><button id="judge" aria-controls="freePanel">Free AI</button></div>
 </header>
 <main>
+<section id="mission" aria-label="Personal agent">
+<div class="atlasScene">
+<div class="kicker"><span class="led"></span> Open agentic web &nbsp; / &nbsp; live workspace</div>
+<h1>Where should your agent go?</h1>
+<div id="places">
+<canvas id="ground" width="930" height="430"></canvas>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="routes"></svg>
+</div>
+<div id="atlasBar"><button id="buildAgent">＋ Build an agent</button><div id="myAgents"></div><a href="evidence.html">Evidence lab ↗</a></div>
+</div>
+<div class="concierge">
+<div class="row"><h2>Personal agent</h2><button id="resetDesk">New task</button></div>
+<p>Select a place or ask about GPU costs, events, resources or current weather. No purchases.</p>
+<form id="goalForm">
+<label>Your request<textarea id="goal" maxlength="256" required>Compare GPU plans for 600 hours under $350</textarea></label>
+<div class="fields"><label>GPU route<select id="routing"><option value="audit">Prefer auditor</option><option value="speed">Prefer local</option></select></label>
+<label>GPU engine<select id="method"><option value="rules">Free · arithmetic</option><option value="device" selected>Free AI · 95 MB</option><option value="byok">Use my API key</option></select></label></div>
+<div id="savedHint">Budget stays in this tab. GPU offers are illustrative.</div>
+<button class="primary" id="goMission">Plan &amp; run →</button></form>
+<button id="stopMission" hidden>Cancel task</button>
+<ol id="activity" aria-live="polite"></ol>
+<div id="permission" hidden><b id="purpose"></b><p id="contactOrigin"></p><p id="shared"></p><button id="permitOnce">Allow once</button> <button id="denyOnce">Decline</button></div>
+<output id="verdict" aria-live="polite"></output><div id="sources"></div>
+<div class="fields"><button id="december" hidden>Check December rates</button><button id="downloadRun" hidden>Save receipt</button><button id="ollama" hidden>Summarize · Ollama</button>
+<button id="replayRun">Replay receipt</button><input type="file" id="receiptInput" hidden accept=".json"></div>
+<p id="summaryLocal"></p>
+</div></section>
+<dialog id="workbench"><button class="close" aria-label="Close builder">×</button><div id="agentStudio"></div></dialog>
+<script type="module" src="./mission.mjs"></script>
 <a href="evidence.html" class="investigate"><b>NEW &nbsp; / &nbsp; Evidence map</b> <span>Three agents agree. Are they right?</span> <strong>Try the live case →</strong></a>
 <button class="networkLink" id="networkLink">Inspect an external network ↗</button>
 <output id="lastRun" hidden aria-live="polite"></output>

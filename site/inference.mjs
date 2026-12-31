@@ -5,6 +5,15 @@ let token='',peer,ledger,controller,running=false
 function usage(){return ledger.calls+' model requests · '+ledger.input+' input and '+ledger.output+' output tokens reserved.'}
 for(const [url,name] of Object.entries(providerList))$('router').add(new Option(name,url))
 $('router').add(new Option('Custom','custom'))
+let mission
+export function useProvider(context){
+ $('live').click()
+ mission=context
+ peer=context.peer;ledger=context.ledger
+ $('apiHours').value=context.hours
+ $('apiHours').disabled=$('load').disabled=true
+ $('peerInfo').textContent=peer?'Approved auditor loaded for this task.':'Local network selected for this task.'
+}
 let activeRouter=''
 function resetDestination(){
  clear()
@@ -31,6 +40,7 @@ function save(){
  $('saved').textContent=token?'Ready for this attempt':'Enter a key first'
 }
 function close(){
+ mission?.fail();mission=null
  controller?.abort();controller=null;peer=null;running=false;clear();$('gateway').value='';$('trust').checked=false
  $('events').textContent='';$('peerInfo').textContent=''
  $('approval').hidden=true
@@ -47,7 +57,7 @@ $('livePanel').onbeforetoggle=e=>{if(e.newState==='closed')close()}
 window.addEventListener('pagehide',()=>{$('livePanel').hidePopover();close()})
 $('clear').onclick=()=>{
  if(running){
-  controller.abort();running=false
+  controller.abort();running=false;mission?.fail();mission=null
   $('events').textContent='Cancelled. '+usage()+' Dispatched requests may incur charges. Close for a new attempt.'
  }
  clear()
@@ -85,13 +95,14 @@ $('start').onclick=async()=>{
  busy(true);running=true
  $('events').textContent='Running '+(peer?'partner':'local')+' workflow…'
  try{
- const r=await runLive({hours,consent:true,signal,ledger,peer,localOnly:!peer,key:token,router,confirmedBase,onEvent:t=>{if(!signal.aborted)$('events').textContent+='\n'+t}})
+ const r=await runLive({hours,consent:true,signal,ledger,peer,localOnly:!peer,key:token,router,confirmedBase,onEvent:t=>{if(!signal.aborted){$('events').textContent+='\n'+t;mission?.log(t)}}})
  if(!signal.aborted&&r.pass){
+  mission?.done(r);mission=null
   const amount=n=>'$'+(n/100).toFixed(2)
   $('lastRun').textContent=(providerList[$('router').value]||'Custom')+' · Verified '+hours+' h · Aurora '+amount(r.aCents)+' · Orbit '+amount(r.bCents)+' · '+(r.winner==='B'?'Orbit':'Aurora')+' saves '+amount(r.differenceCents)+' · '+ledger.calls+' requests'
   $('lastRun').hidden=false
  }
  if(!signal.aborted&&r.pass)$('events').textContent+='\nVerified · '+(r.winner==='B'?'Orbit':'Aurora')+' costs $'+r.differenceCents/100+' less.'
  }catch(e){if(!signal.aborted)$('events').textContent+='\n'+e.message}
- finally{if(!signal.aborted){running=false;clear();$('events').textContent+='\n'+usage()+' Close for a new attempt.'}}
+ finally{if(!signal.aborted){running=false;mission?.fail();mission=null;clear();$('events').textContent+='\n'+usage()+' Close for a new attempt.'}}
 }
