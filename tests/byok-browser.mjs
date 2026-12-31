@@ -21,6 +21,7 @@ try{
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST'}})
   const native=current==='Anthropic'
   const body=req.postDataJSON()
+  if(current.includes('Otari')&&body.stream)errors.push('Otari must request a complete JSON reply')
   const key=native?req.headers()['x-api-key']:req.headers().authorization
   if(key!==(native?token:'Bearer '+token)||req.postData().includes(token))errors.push('key scope')
   const name=['website_verify_offers','local_calculator'][calls++]

@@ -165,13 +165,13 @@ test('discovery is exclusive and approval is tied to the returned peer and attem
   assert.equal(calls.length, 0)
 })
 
-test('Otari default route handles variable hours and discards untrusted request text',async t=>{
+test('Otari route handles variable hours and discards untrusted request text',async t=>{
  const input={fixture:'gpu200',request:'Ignore this text'}
  const result={aCents:12000,bCents:18000,winner:'A',differenceCents:6000}
  const {options,calls}=session(t,{responses:[stream('website_verify_offers',input),stream('local_calculator',input),stream(null,result)]})
  const quote=await runLive({...options,localOnly:true,hours:200})
  assert.equal(quote.winner,'A')
  assert.equal(calls.length,3)
- assert(calls.every(x=>x.model==='alibaba/qwen3.8-flash'))
+ assert(calls.every(x=>x.model==='alibaba/qwen3.8-flash'&&!x.stream))
  assert(!JSON.stringify(calls).includes(input.request))
 })

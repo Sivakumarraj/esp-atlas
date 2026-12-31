@@ -301,8 +301,8 @@ export async function runLive(options) {
           name: 'offer_totals', strict: true, schema: delegate.output_schema
         } }
       }
-      if(router===OTARI||router===OTARI_EU){delete body.parallel_tool_calls;delete body.response_format}
-      if(native||custom||router===GEMINI){
+      const otari=router===OTARI||router===OTARI_EU
+      if(otari||native||custom||router===GEMINI){
         body.stream=false
         delete body.parallel_tool_calls
         delete body.response_format
@@ -317,11 +317,19 @@ export async function runLive(options) {
       ledger.input += 4096
       ledger.output += 256
       let reply
-      if(body.stream){
+      if(body.stream||otari){
         const result=await request(router+'/chat/completions',ctx,{
           method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key.trim()},body:JSON.stringify(payload)
         })
-        reply=await completion(result,ctx,tool)
+        if(body.stream||result.headers.get('content-type')?.includes('text/event-stream')){
+          reply=await completion(result,ctx,tool)
+        }else{
+          let text=''
+          for await(const chunk of read(result,131072,ctx))text+=chunk
+          let output
+          try{output=parseReply(JSON.parse(text),false,Boolean(tool))}catch{streamValid(false)}
+          reply=tool?checkedCall(tool,output):output
+        }
       }else{
         let response
         if(custom)response=await customRequest(router,key.trim(),payload,ctx.active)
@@ -358,7 +366,7 @@ export async function runLive(options) {
     // or private context enters its independent calculation.
     const answer = await modelStep([{ role: 'system', content: delegate.instructions }, { role: 'user', content: query }])
     let result
-    try { result = JSON.parse(answer) } catch {}
+    try { result = JSON.parse(answer.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i,'$1')) } catch {}
     requireThat(result && Object.keys(result).length === Object.keys(receipt).length &&
       Object.entries(receipt).every(([k, v]) => result[k] === v), 'answer',
       'The delegated answer did not match the local check. No result verified.')
