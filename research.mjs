@@ -1,3 +1,4 @@
+import {rng,evolve} from './site/search.mjs'
 import {writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {families,routes,version,run,score,dominates,decide,probe,execute,slot,predict,nominate,gate} from './site/engine.mjs'
@@ -7,10 +8,6 @@ const counts={train:48,validation:40,reserve:1,test:48}
 const protocol={seeds,counts,scorer:version,minimum:5,lower:.50,z:1.96,margin:.05,
   budgets:[1,2,3,4,5,6],probeLimit:1,retries:0,population:48,generations:32,
   bootstrap:1000,latency:'Synthetic milliseconds per issued call',msPerCall:100}
-function rng(seed) {
-  let s=seed>>>0
-  return ()=>((s=(Math.imul(1664525,s)+1013904223)>>>0)/4294967296)
-}
 const sum=xs=>xs.reduce((a,b)=>a+b,0)
 const mean=xs=>sum(xs)/xs.length
 const mapping=(keys,fn)=>Object.fromEntries(keys.map((v,i)=>[v,fn(v,i)]))
@@ -122,60 +119,6 @@ function validate(data,model) {
 }
 
 // NSGA-II, maximizing predicted success and minimizing expected consumption.
-function sortFronts(pool) {
-  const dominated=pool.map(()=>[]),degree=pool.map(()=>0)
-  for(let i=0;i<pool.length;i++) for(let j=0;j<pool.length;j++)
-    if(dominates(pool[i],pool[j])) { dominated[i].push(j); degree[j]++ }
-  let ids=range(pool.length).filter(i=>degree[i]===0)
-  const fronts=[]
-  while(ids.length) {
-    const next=[],front=ids.map(i=>pool[i])
-    for(const i of ids) {
-      Object.assign(pool[i],{rank:fronts.length,distance:0})
-      for(const j of dominated[i]) if(!--degree[j]) next.push(j)
-    }
-    for(const key of ['p','calls']) {
-      front.sort((a,b)=>a[key]-b[key])
-      const spread=front.at(-1)[key]-front[0][key]
-      if(!spread) continue
-      front[0].distance=front.at(-1).distance=Infinity
-      for(let j=1;j<front.length-1;j++) front[j].distance+=(front[j+1][key]-front[j-1][key])/spread
-    }
-    fronts.push(front.sort((a,b)=>b.distance-a.distance || a.id.localeCompare(b.id)))
-    ids=next
-  }
-  return fronts
-}
-function evolve(size,width,maxRoute,evaluate,seed,initial=[]) {
-  const random=rng(seed),pick=arr=>arr[Math.floor(random()*arr.length)]
-  const gene=()=>Math.floor(random()*(maxRoute+1))
-  function make(seq,threshold) {
-    const genes=seq.map(x=>Math.max(0,Math.min(maxRoute,x))).join('')
-    const policy={id:'P'+genes+'-'+Math.round(100*threshold),genes,threshold}
-    return {...policy,...evaluate(policy)}
-  }
-  const thresholds=[.5,.8,1.1]
-  const unique=rows=>[...new Map(rows.map(p=>[p.id,p])).values()]
-  let population=unique([...initial.map(seq=>make(seq,.5)),...range(size).map(()=>make(range(width).map(gene),pick(thresholds)))])
-  const history=[]
-  for(let g=0;g<=protocol.generations;g++) {
-    population=sortFronts(population).flat().slice(0,size)
-    const front=population.filter(p=>!p.rank)
-    history.push([g,front.length,Math.max(...front.map(p=>p.p)),Math.min(...front.map(p=>p.calls))])
-    if(g===protocol.generations)
-      return {history,policies:front.map(({rank,distance,...rest})=>rest)}
-    function tournament() {
-      const a=pick(population),b=pick(population)
-      return a.rank<b.rank || a.rank===b.rank && a.distance>b.distance?a:b
-    }
-    const offspring=range(size).map(()=>{
-      const a=tournament(),b=tournament(),cut=Math.floor(random()*width)
-      const seq=range(width).map(i=>random()<.17?gene():Number((i<cut?a:b).genes[i]))
-      return make(seq,random()<.15?pick(thresholds):pick([a,b]).threshold)
-    })
-    population=unique([...population,...offspring])
-  }
-}
 export function tinyCheck() {
   const all=range(9).map(i=>[Math.floor(i/3),i%3])
   const fn=({genes})=>({p:mean([...genes].map(x=>[.5,.8,.92][x])),calls:mean([...genes].map(x=>+x+1))})
@@ -201,7 +144,7 @@ function optimize(train,model,limit) {
       }
     }
     return {p:p/train.length,calls:calls/train.length}
-  },seeds.search,range(limit+1).map(i=>Array(6).fill(i)))
+  },seeds.search,range(limit+1).map(i=>Array(6).fill(i)),protocol.generations)
 }
 
 function paired(rows,ref) {

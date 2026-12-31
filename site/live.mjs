@@ -5,7 +5,7 @@ const pins = {
   atlas: '4e4d5c772a38915c112a8b93428c672a934116fca2f5806db08d8b568290c01f',
   offer_audit: '2f7c172e75c73dc3e7b91dd6ce07cba3518f4df8bac56ee53652ec58b810a247'
 }
-const productionPeer = 'https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site'
+const productionPeer = 'https://esp-atlas-peer.victoriousopal16.chatgpt.site'
 const caller = globalThis.location?.origin ?? 'http://127.0.0.1:8787'
 export const PEER = caller === 'http://127.0.0.1:8787' ? 'http://127.0.0.1:8788' : productionPeer
 export const ROUTER = 'https://api.openai.com/v1'
@@ -117,6 +117,11 @@ async function home(ctx) {
   valid(meta.allowed_peers?.length === 1 && meta.allowed_peers[0] === productionPeer &&
     meta.actions?.agentTools?.[0] === 'verify_offers' && meta.llm_router?.base_url === ROUTER)
   return data
+}
+
+export async function loadTariff(signal){
+  const ctx={active:signal,check:()=>signal.throwIfAborted()}
+  return artifact(PEER+'/tariff.json',ctx)
 }
 
 export async function loadPeer(options) {

@@ -1,5 +1,5 @@
 // Bounded language-to-tool adapter. No model output is executed as code.
-const card='Orbit charges 42 cents per hour and a monthly fee of 96 dollars.'
+
 const local={
  rate:'How many cents per hour does the customer pay?',
  fee:'How many dollars is the monthly fee?'
@@ -7,7 +7,9 @@ const local={
 function checkHours(h){
  if(!Number.isSafeInteger(h)||h<1||h>744)throw Error('Choose 1 to 744 whole hours.')
 }
-export function questions(hours,partner){
+export function questions(hours,partner,fee=96){
+ if(![96,120].includes(fee))throw Error('Unsupported tariff.')
+ const card='Orbit charges 42 cents per hour and a monthly fee of '+fee+' dollars.'
  checkHours(hours)
  if(partner&&(hours!==600||partner.fixture!=='gpu600'||!partner.rate||!partner.fee))
   throw Error('This partner only audits the published 600-hour offer.')

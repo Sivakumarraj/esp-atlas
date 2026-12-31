@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 const mime={mjs:'text/javascript',css:'text/css',html:'text/html',json:'application/json',svg:'image/svg+xml'}
 for(const [dir,port] of [['site',8787],['peer',8788]]){
 const headers=Object.fromEntries((await readFile(new URL(dir+'/_headers',import.meta.url),'utf8')).trim().split('\n').slice(1).map(row=>row.trim().split(/: (.*)/).slice(0,2)))
-headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace('https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site','http://127.0.0.1:8788')
+headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace('https://esp-atlas-peer.victoriousopal16.chatgpt.site','http://127.0.0.1:8788')
 createServer(async(req,res)=>{
  const file=req.url.split('?')[0].slice(1)||'index.html'
  const type=mime[file.split('.').pop()]

@@ -22,3 +22,5 @@ dialog{width:min(570px,94vw);border-radius:20px;border:1px solid #375065;backgro
 #freeResult code{font:13px Consolas,monospace;color:var(--mint)}
 @media(max-width:1050px){header{flex-wrap:wrap}nav{order:3;width:100%;justify-content:center}}
 @media(max-width:580px){#judge,#live,#study{font-size:12px;padding:7px 6px}.mode{gap:2px}header{gap:5px 2px;padding:8px 10px}.brand{font-size:17px}nav{justify-content:space-between}#freePanel .box{padding:12px}}
+
+.investigate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 18px;background:#0c3338;color:#effffc;text-decoration:none;padding:12px;font-size:14px}.investigate b{font:600 12px monospace;color:#86f4ce;text-transform:uppercase}.investigate strong{color:#86f4ce}.investigate:hover{background:#16474a}

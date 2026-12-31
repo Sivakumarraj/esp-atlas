@@ -1,8 +1,12 @@
 # ESP Atlas
 
+**[Try the evidence map](https://esp-atlas.victoriousopal16.chatgpt.site/evidence.html)** · [Reproduce the experiments](EVIDENCE.md) · [Open the network definition](site/atlas.network.json)
+
+Three agents rely on the same expired GPU tariff. Ask the issuer for new terms, remove the issuer, or make two prices conflict. Train a reversible lookup policy in the outage exercise. Model extraction runs on-device after consent. The evidence case is separate from the original 288-task route lab below.
+
 **Would you spend 27 more calls for two more correct answers?** ESP Atlas lets you compare the choices of an evolutionary routing policy with simpler strategies, then inspect how each answer was checked.
 
-[Open the interactive atlas](https://esp-atlas.leftmarshmallow2048.chatgpt.site/) · [Research protocol and results](RESEARCH.md) · [Partner manifest](https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site/agent-manifest.json)
+[Open the interactive atlas](https://esp-atlas.victoriousopal16.chatgpt.site/) · [Research protocol and results](RESEARCH.md) · [Partner manifest](https://esp-atlas-peer.victoriousopal16.chatgpt.site/agent-manifest.json)
 
 ![Route Map showing the two-step GPU price comparison](docs/route-map.png)
 
@@ -47,7 +51,7 @@ Visit [the local site](http://127.0.0.1:8787/) and [the partner](http://127.0.0.
 ## What runs where
 
 - [research.mjs](research.mjs) fits training-only estimates and evolves policy nominations with NSGA-II. [engine.mjs](site/engine.mjs) checks support, affordable probes and typed compositions, scores the previews and makes the final selection. Manual-only options can be stronger than the nominated routes.
-- [API model](site/live.mjs) uses an independent, deliberately narrow workflow for one unranked calculation. Select **Load partner network** and approve its named origin to inspect the data-only [offer auditor](https://esp-atlas-peer.leftmarshmallow2048.chatgpt.site/). The caller loads the manifest and pinned graph. Discovery alone does not exercise inference.
+- [API model](site/live.mjs) uses an independent, deliberately narrow workflow for one unranked calculation. Select **Load partner network** and approve its named origin to inspect the data-only [offer auditor](https://esp-atlas-peer.victoriousopal16.chatgpt.site/). The caller loads the manifest and pinned graph. Discovery alone does not exercise inference.
 - An optional visitor key permits up to three requests to the selected OpenAI endpoint and may incur provider charges. The caller checks a read-only site action, delegates and compares the returned totals. The partner never receives the key. No creator key, proxy, tracking or persistent key storage is used. Clear key or close to cancel. Dispatched requests can still be charged. Only enter credentials in a deployment you trust.
 - The two static origins need correct JSON MIME types, HTTPS, CORS for public artifacts and the policies in each _headers file. For model-worker.mjs only, serve the dedicated script and download policy in serve.mjs. This policy allows WebAssembly and the two download services. Keep the page itself isolated from downloaded scripts. The deployed Cloudflare-backed Sites versions serve these assets through a read-only Worker. A different origin requires updating peer bindings in the manifest, links, runtime, security policy and partner landing page. Graph changes require reviewing and updating the pins.
 

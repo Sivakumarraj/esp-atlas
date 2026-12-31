@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP Atlas · Evidence map</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="evidence.css"></head>
+<body><header><a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(45 18 18)"/><ellipse cx="18" cy="18" rx="18" ry="8" transform="rotate(-45 18 18)"/><circle cx="18" cy="18" r="3" fill="currentColor"/></svg> ESP Atlas</a>
+<nav><a href="#learn">Policy lab</a><a href="#studyTable">Benchmark</a><a href="./">Route lab ↗</a></nav></header>
+<main id="map"><div class="intro"><div><div class="kicker">Case 01 &nbsp; / &nbsp; Fictional GPU offers &nbsp; / &nbsp; December</div><h1>Three agents agree. Are they right?</h1>
+<p>All three pick Orbit for 600 GPU hours. Follow their sources before trusting the $12 saving.</p></div>
+<label>Change the evidence<select id="scenario"></select></label></div>
+<section class="scene"><div class="land">
+<canvas id="relief" width="840" height="620" aria-hidden="true"></canvas>
+<div class="maphead"><span>Source map</span><span id="counts"></span></div>
+<div class="graph"><svg viewBox="0 0 680 400" preserveAspectRatio="none" aria-hidden="true">
+<path d="M130 70 C320 70 180 200 366 200 M130 200H366 M130 330 C320 330 180 200 366 200"/>
+<path class="branch" d="M366 200 C490 200 400 72 558 72"/>
+<path class="branch secondary" d="M366 200 C490 200 400 326 558 326"/>
+</svg>
+<button class="pin" data-node="0">Scout<small>Orbit</small></button>
+<button class="pin" data-node="1">Broker<small>Orbit</small></button>
+<button class="pin" data-node="2">Planner<small>Orbit</small></button>
+<button class="pin" data-node="3">Catalog<small id="age"></small></button>
+<button class="pin" data-node="4">Issuer<small id="channel"></small></button>
+<button class="pin" data-node="5">Reserve<small>Local copy</small></button></div>
+<div id="inspect" aria-live="polite"></div></div>
+<aside><div class="kicker" id="phase"></div><h2 id="headline"></h2><p id="explain"></p>
+<div id="path"></div><div id="verdict" aria-live="polite"></div>
+<div id="actions"><button id="run" class="primary">Allow download & verify</button><button id="stop" hidden>Cancel run</button>
+<p id="notice"></p><a href="#learn" id="nextLab" hidden>Compare lookup policies ↓</a></div><details><summary>Check the source math</summary>
+<p>Aurora charges 60¢ per hour, or $360. The catalog lists Orbit at 42¢ per hour plus $96, or $348. A new $120 fee would bring Orbit to $372.</p><p>Three deterministic agents use a single declared catalog. An expired card cannot decide. Conflicting current fees block the quote. The other site is run by this project.</p></details>
+</aside></section>
+<section class="strip"><div><h2>Decision receipt</h2><p id="record">After a run, save the inputs and replay the checks offline in this page.</p></div><div class="row"><button id="save" disabled>Save JSON</button><button id="replay">Open receipt</button><input type="file" id="file" accept=".json" hidden></div></section>
+<section class="section" id="learn">
+<div class="kicker">Policy lab &nbsp; / &nbsp; On this tab only</div><h2>Can ESP learn from a failed lookup?</h2>
+<p>Run the outage exercise. Then evolve the lookup order and check its effects on two unseen sets of 500 simulated cases. The price rules and language model stay fixed.</p>
+<div class="row"><button data-policy id="exercise">Set up issuer outage ↑</button><button data-policy id="train" hidden>Train alternative</button><button data-policy id="apply" hidden>Apply for this tab</button><button data-policy id="undo" hidden>Roll back</button></div>
+<p id="advice" role="status"></p><div id="comparison" hidden><div class="scroll"><table><thead><tr><th>500 simulated cases</th><th>Correct</th><th>Unsafe</th><th>Lookups</th></tr></thead><tbody id="metrics"></tbody></table></div><p>Before → after. Adoption requires no unsafe answer, no lost correct answers in either set, fewer outage lookups and at most 10% extra lookups under normal conditions. The proposal changes only which channel goes first when a reserve exists.</p></div>
+</section>
+<section class="section" id="studyTable"><div class="kicker">Reproducible simulation &nbsp; / &nbsp; 1,000 cases</div><h2>How much is a second opinion worth?</h2><p>Five policies see the same fictional offers. The browser reruns this study locally. Live model results are separate.</p>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Correct</th><th>Wrong¹</th><th>Held</th><th>Lookups</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>¹ Includes unsafe decisions on conflicting or missing evidence.</p><p id="baseline"></p><details><summary>How the experiment works</summary><p id="fit"></p><p>One lookup reads one agent response. Three voters read the same catalog. Random picks a catalog or an available issuer route. Cheapest reads the catalog. Direct checks apply fixed source rules. ESP evolves which source to try first under the same safety rules. A result on conflicting or missing evidence counts as unsafe. A held answer earns no credit.</p><p>The simulator varies hours, fees and outages with fixed random seeds. Three votes still use one source. Error-free behavior within these fixtures does not estimate real-world accuracy. See the <a href="https://github.com/Sivakumarraj/esp-atlas/blob/main/EVIDENCE.md">protocol</a>.</p></details>
+<button id="export">Download benchmark</button></section>
+</main><script type="module" src="case.mjs"></script></body></html>
