@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP Atlas · Agent selection lab</title>
-<meta name="description" content="Compare agent workflows, inspect the evidence and run a reproducible browser benchmark.">
+<meta name="description" content="Compare GPU training prices, verify evidence across websites and choose when to stop searching.">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mission.css"></head>
 <body>
@@ -14,34 +14,41 @@
 <main>
 <section id="mission" aria-label="Personal agent">
 <div class="atlasScene">
-<div class="kicker"><span class="led"></span> Open agentic web &nbsp; / &nbsp; live workspace</div>
-<h1>Where should your agent go?</h1>
+<div class="kicker"><span class="led"></span> ESP Atlas &nbsp; / &nbsp; GPU decisions</div>
+<h1>When should your agent stop?</h1>
+<div class="modes" role="group" aria-label="Choose pricing source">
+<button id="catalogMode" aria-pressed="true">Auditor demo</button><button id="marketMode" aria-pressed="false">Live AWS prices</button><button id="heliosMode" aria-pressed="false">Helios partner</button></div>
 <div id="places">
 <canvas id="ground" width="930" height="430"></canvas>
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="routes"></svg>
 </div>
-<div id="atlasBar"><button id="buildAgent">＋ Build an agent</button><div id="myAgents"></div><a href="evidence.html">Evidence lab ↗</a></div>
+<div id="insight" hidden></div><div id="atlasBar"><a href="developers.html">Developers ↗</a><button id="buildAgent">＋ Build an agent</button><div id="myAgents"></div><a href="evidence.html">Evidence lab ↗</a></div>
 </div>
 <div class="concierge">
 <div class="row"><h2>Personal agent</h2><button id="resetDesk">New task</button></div>
-<p>Select a place or ask about GPU costs, events, resources or current weather. No purchases.</p>
+<p id="context">Check the fictional GPU catalog against a partner. Then change the hours or budget in a follow-up.</p>
 <form id="goalForm">
 <label>Your request<textarea id="goal" maxlength="256" required>Compare GPU plans for 600 hours under $350</textarea></label>
-<div class="fields"><label>GPU route<select id="routing"><option value="audit">Prefer auditor</option><option value="speed">Prefer local</option></select></label>
+<div class="fields" id="catalogFields"><label>GPU route<select id="routing"><option value="audit">Prefer auditor</option><option value="speed">Prefer local</option></select></label>
 <label>GPU engine<select id="method"><option value="rules">Free · arithmetic</option><option value="device" selected>Free AI · 95 MB</option><option value="byok">Use my API key</option></select></label></div>
-<div id="savedHint">Budget stays in this tab. GPU offers are illustrative.</div>
-<button class="primary" id="goMission">Plan &amp; run →</button></form>
+<div id="marketFields" class="fields" hidden><label>Stop rule<select id="stopRule"><option value="fit">First within budget</option><option value="lowest">Lowest checked</option></select></label><label>Max price reads<select id="reads"><option>1</option><option>2</option><option selected>3</option></select></label></div>
+<div id="savedHint">Budget stays in this tab. No purchases.</div>
+<button class="primary" id="goMission">Plan &amp; run →</button></form><button id="priceOnly" hidden>Use price only</button><div id="sessionNote"></div>
 <button id="stopMission" hidden>Cancel task</button>
 <ol id="activity" aria-live="polite"></ol>
 <div id="permission" hidden><b id="purpose"></b><p id="contactOrigin"></p><p id="shared"></p><button id="permitOnce">Allow once</button> <button id="denyOnce">Decline</button></div>
-<output id="verdict" aria-live="polite"></output><div id="sources"></div>
-<div class="fields"><button id="december" hidden>Check December rates</button><button id="downloadRun" hidden>Save receipt</button><button id="ollama" hidden>Summarize · Ollama</button>
+<output id="verdict" tabindex="-1" aria-live="polite"></output><div id="sources"></div>
+<div class="fields"><button id="december" hidden>Check December rates</button><button id="inspectRun" hidden>Inspect run</button><button id="downloadRun" hidden>Save receipt</button><button id="ollama" hidden>Summarize · Ollama</button>
 <button id="replayRun">Replay receipt</button><input type="file" id="receiptInput" hidden accept=".json"></div>
 <p id="summaryLocal"></p>
 </div></section>
+<dialog id="detailsDialog" aria-labelledby="detailsTitle"><button class="close" aria-label="Close run">×</button>
+<h2 id="detailsTitle">Evidence &amp; permissions</h2>
+<p>These are the public results and steps saved with your receipt. The private limit and API key stay out of the file. Replay checks calculations and file integrity. The enclosed key cannot identify the publisher.</p>
+<pre id="detailsBody" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></dialog>
 <dialog id="workbench"><button class="close" aria-label="Close builder">×</button><div id="agentStudio"></div></dialog>
 <script type="module" src="./mission.mjs"></script>
-<a href="evidence.html" class="investigate"><b>NEW &nbsp; / &nbsp; Evidence map</b> <span>Three agents agree. Are they right?</span> <strong>Try the live case →</strong></a>
+<a href="evidence.html" class="investigate"><b>Research &nbsp; / &nbsp; Evidence map</b> <span>Three agents agree. Are they right?</span> <strong>Try the live case →</strong></a>
 <button class="networkLink" id="networkLink">Inspect an external network ↗</button>
 <output id="lastRun" hidden aria-live="polite"></output>
 <section class="top">
@@ -72,7 +79,7 @@
 <label for="hours">GPU hours this month · 1 to 744</label>
 <div class="hours"><input id="hours" type="number" inputmode="numeric" value="600" min="1" max="744" step="1"><button data-hours="200">200 h</button><button data-hours="600">600 h</button></div>
 <p>Aurora charges 60¢ per hour with no fee. Orbit charges 42¢ per hour and $96 per month.</p>
-<label class="optin"><input type="checkbox" id="withPeer"><span>Load the project’s partner auditor for 600 hours</span></label>
+<label class="optin"><input type="checkbox" id="withPeer"><span>Load the project’s partner auditor</span></label>
 <p class="tiny" id="peerNotice"></p>
 </div>
 <p class="tiny" id="fetchNotice">First run downloads roughly 120 MB from Hugging Face and jsDelivr. They receive normal web requests including your IP. Only fictional data is used. Inference stays here. No API fees or paid fallback.</p>
@@ -87,7 +94,7 @@
 <p>Mozilla Otari uses your account credits. Check your free balance and disable paid top-ups before running. Free AI runs on your device without a key.</p><label>GPU hours this month<input id="apiHours" type="number" min="1" max="744" step="1" value="600"></label>
 <div class="box"><b>01 &nbsp; Choose a network</b>
 <p>Use the local network, or inspect the read-only offer auditor on a second site. Its agents run here in your browser.</p>
-<button id="load">Load partner network · 600 h</button>
+<button id="load">Load partner network</button>
 <div id="approval" hidden><p id="scope"></p><button id="allow">Allow</button> <button id="decline">Decline</button></div>
 <div id="peerInfo" role="status"></div></div>
 <div class="box"><b>02 &nbsp; Set up inference</b>

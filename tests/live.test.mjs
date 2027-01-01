@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { loadPeer, runLive, newLedger, PEER, ROUTER, MODELS } from '../site/live.mjs'
+import { bindDevice, loadPeer, runLive, newLedger, PEER, ROUTER, MODELS } from '../site/live.mjs'
 
 const valid = { aCents: 36000, bCents: 34800, winner: 'B', differenceCents: 1200 }
 const key = 'otk_'+'visitor-only-credential'
@@ -71,6 +71,7 @@ for (const [reason, target, change] of [
   ['extra tool', 'peer/offer_audit.network.json', x => x.tools[0].tools.push('read_private_data')],
   ['cycle', 'peer/offer_audit.network.json', x => x.tools[0].tools.push(x.tools[0].name)],
   ['invalid schema', 'peer/offer_audit.network.json', x => { x.tools[0].function.parameters = {} }],
+  ['different action scope', 'site/agent-manifest.json', x => { x.site_actions[0].parameters.properties.fixture = {type:'string'} }],
   ['coded tool', 'peer/offer_audit.network.json', x => { x.tools[0].class = 'Unsupported' }],
   ['substitution', 'peer/offer_audit.network.json', x => { x.tools[0].instructions = '${SECRET}' }],
   ['unapproved link', 'site/links.json', x => { x.networks.atlas.offer_audit = 'https://other.example/offer_audit' }]
@@ -174,4 +175,56 @@ test('Otari route handles variable hours and discards untrusted request text',as
  assert.equal(calls.length,3)
  assert(calls.every(x=>x.model==='alibaba/qwen3.8-flash'&&!x.stream))
  assert(!JSON.stringify(calls).includes(input.request))
+})
+
+test('site and partner contracts accept canonical GPU usage fixtures and default to 600',async()=>{
+ const load=async file=>JSON.parse(await readFile(new URL('../'+file,import.meta.url)))
+ const home=await load('site/atlas.network.json'),peer=await load('peer/offer_audit.network.json')
+ const manifest=await load('site/agent-manifest.json')
+ for(const params of [manifest.site_actions[0].parameters,...[...home.tools.slice(0,2),peer.tools[0]].map(t=>t.function.parameters)]){
+  const schema=params.properties.fixture
+  assert.equal(schema.default,'gpu600')
+  const pattern=new RegExp(schema.pattern)
+  for(let i=0;i<=1000;i++)assert.equal(pattern.test('gpu'+i),i>=1&&i<=744,'gpu'+i)
+  for(const value of ['gpu','gpu001','gpu-7','gpu1.2','GPU1','gpu1wrong'])assert(!pattern.test(value))
+ }
+})
+
+for(const [hours,expected] of [
+ [1,{aCents:60,bCents:9642,winner:'A',differenceCents:9582}],
+ [744,{aCents:44640,bCents:40848,winner:'B',differenceCents:3792}]
+]){
+ test('partner calculation and provider tools are scoped to '+hours+' h',async t=>{
+  const arg={fixture:'gpu'+hours}
+  const {options,calls}=session(t,{responses:[stream('website_verify_offers',arg),stream('offer_audit',arg),stream(null,expected)]})
+  const peer=await loadPeer(options)
+  const quote=await runLive({...options,hours,peer})
+  assert.deepEqual(quote,{...expected,pass:true,trace:quote.trace})
+  for(const call of calls.slice(0,2))assert.deepEqual(call.tools[0].function.parameters.properties.fixture.enum,[arg.fixture])
+  assert.deepEqual(JSON.parse(calls[1].messages.at(-1).content),expected)
+  assert.equal(calls[2].messages.length,2)
+  assert(calls[2].messages[1].content.includes(arg.fixture))
+ })
+ test('on-device partner verifies '+hours+' h from the reviewed graph exactly once',async t=>{
+  const {options}=session(t)
+  const peer=await loadPeer(options)
+  peer.metadata.browser_audit.fee='changed'
+  const graph=await bindDevice({...options,peer,hours})
+  assert.equal(graph.agent,'price_auditor')
+  assert.notEqual(graph.partner.fee,'changed')
+  assert.deepEqual(graph.verify(expected),expected)
+  assert.throws(()=>graph.verify(expected),{code:'budget'})
+ })
+}
+test('a partner cannot switch the delegated request back to the default fixture',async t=>{
+ const {options,calls}=session(t,{responses:[stream('website_verify_offers',{fixture:'gpu200'}),stream('offer_audit')]})
+ const peer=await loadPeer(options)
+ await assert.rejects(runLive({...options,peer,hours:200}),{code:'tool'})
+ assert.equal(calls.length,2)
+})
+test('a 600-hour result cannot verify a different on-device audit',async t=>{
+ const {options}=session(t)
+ const peer=await loadPeer(options)
+ const graph=await bindDevice({...options,peer,hours:200})
+ assert.throws(()=>graph.verify(valid),{code:'network'})
 })

@@ -11,8 +11,11 @@ export function questions(hours,partner,fee=96){
  if(![96,120].includes(fee))throw Error('Unsupported tariff.')
  const card='Orbit charges 42 cents per hour and a monthly fee of '+fee+' dollars.'
  checkHours(hours)
- if(partner&&(hours!==600||partner.fixture!=='gpu600'||!partner.rate||!partner.fee))
-  throw Error('This partner only audits the published 600-hour offer.')
+ if(partner){
+  const bounds=partner.hours
+  const supported=bounds?bounds.minimum===1&&bounds.maximum===744:partner.fixture==='gpu600'&&hours===600
+  if(!supported||!partner.rate||!partner.fee)throw Error('Partner questions unavailable for these hours.')
+ }
  const source=partner||local
  const ask=(context,question)=>'Answer the question based on the context. Context: '+context+' Question: '+question
  return [

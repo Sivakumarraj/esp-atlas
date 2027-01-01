@@ -70,9 +70,9 @@ if(process.env.READS){
  assert.match(await result(),/Neither/)
  assert.equal(count,3)
  assert.match(await p.innerText('#activity'),/Delegated gpu600 to offer_audit/)
- await p.route('http://127.0.0.1:11434/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},json:r.request().url().endsWith('tags')?{models:[{name:'local',size:42}]}:{done:true,response:'Test summary'}}))
+ await p.route('http://127.0.0.1:11434/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},json:r.request().url().endsWith('tags')?{models:[{name:'local',size:42}]}:{done:true,response:'0'}}))
  await click('#ollama');await click('#permitOnce');await click('#permitOnce')
- await p.waitForSelector('#summaryLocal:text("Test summary")')
+ await p.waitForSelector('#summaryLocal:text("Local model")')
 }
 assert.deepEqual(errors,[])
 console.log('PASS journey')

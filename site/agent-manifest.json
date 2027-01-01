@@ -23,7 +23,7 @@
     "mode": "closed"
   },
   "allowed_peers": [
-    "https://esp-atlas-peer.victoriousopal16.chatgpt.site"
+    "https://esp-atlas-peer.lonecrumb16.chatgpt.site"
   ],
   "actions": {
     "agentTools": [
@@ -40,9 +40,8 @@
         "properties": {
           "fixture": {
             "type": "string",
-            "enum": [
-              "gpu600"
-            ]
+            "pattern": "^gpu(?:[1-9][0-9]?|[1-6][0-9]{2}|7[0-3][0-9]|74[0-4])$",
+            "default": "gpu600"
           }
         },
         "required": [
@@ -51,5 +50,11 @@
         "additionalProperties": false
       }
     }
-  ]
+  ],
+  "evidence_verifier": {
+    "protocol": "esp-evidence-v1",
+    "url": "./verify.html",
+    "client": "./verify-client.mjs",
+    "effect": "read"
+  }
 }

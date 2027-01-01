@@ -21,3 +21,15 @@
 #permission p{margin:8px 0}#permitOnce{color:var(--mint)}#verdict{color:#a4f8d9;white-space:pre-line;max-height:260px;overflow:auto}
 #workbench{width:min(94vw,760px);padding:42px 18px 16px}
 @media(max-width:860px){#mission{display:block}.atlasScene{padding:18px 12px}#places{min-height:310px}#places b{width:34px;height:34px;font-size:16px}#places span{font-size:11px;padding:3px}#atlasBar{font-size:13px}.concierge{border:0}}
+
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}.modes button{padding:8px 12px;border-radius:22px}
+.modes button[aria-pressed=true]{background:#184244;border-color:#52bda9;color:#98ffe6}
+#atlasBar a{margin-left:0;font-size:14px}#insight{border-left:3px solid var(--mint);padding:8px 16px;margin:14px 0 0;background:#10283a}
+#insight b{color:var(--mint)}#sessionNote{font-size:13px;color:#97ccff}
+#mission #places button:disabled{opacity:1;cursor:default}
+#mission :focus-visible{outline:2px solid #fdd684;outline-offset:2px}
+#mission #verdict{font-size:15px}
+#contactOrigin{overflow-wrap:anywhere}
+#activity{scrollbar-width:thin}
+#marketFields{display:flex}
+@media(max-width:600px){.modes{gap:4px;justify-content:space-between}.modes button{padding:8px!important;font-size:12px!important}#atlasBar{gap:10px}#atlasBar a{font-size:12px}.atlasScene h1{font-size:24px}#places{min-height:267px}#mission .fields>*{min-width:126px}.concierge{gap:9px}#goal{min-height:74px}#mission .primary{padding:10px}}

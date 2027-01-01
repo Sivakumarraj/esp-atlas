@@ -20,10 +20,7 @@ function options(busy){
  for(const e of panel.querySelectorAll('input,[data-hours]'))e.disabled=busy
  $('stopFree').hidden=!busy
  $('runFree').hidden=busy
- const standard=hours.valueAsNumber===600
- usePeer.disabled=busy||!standard
- if(!standard)usePeer.checked=false
- $('peerNotice').textContent=standard?'Optional · '+PEER+' receives two public file requests including your IP. No key or task is sent.':'Other usage levels run locally. The partner is scoped to 600 hours.'
+ $('peerNotice').textContent='Optional · '+PEER+' receives two public file requests including your IP. No key or task is sent.'
 }
 function resetInput(){options(false);status('idle','')}
 function stop(message){
@@ -122,7 +119,7 @@ $('runFree').onclick=async()=>{
   }
   result.append(log)
   line('p','Verified by '+graph.agent+' · FLAN-T5 Small · 3 generations in '+(ms/1000).toFixed(2)+' s, excluding loading.')
-  line('p',h===600?'Both totals match the website action.':'Both totals match the independent rate calculation.')
+  line('p','Both totals match the website action.')
  }catch(e){
   if(!signal.aborted){
    worker?.terminate();worker=null

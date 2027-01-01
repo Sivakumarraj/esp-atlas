@@ -6,33 +6,59 @@ const discovery = {
   events: /^(?:(?:find|show|list|check) )?(?:upcoming |esp |hackathon )?events$/,
   resources: /^(?:(?:find|show|list|check) )?(?:learning |developer |esp |hackathon )?resources$/
 }
-const comparison = /^(?:compare (?:the )?(?:gpu )?(?:plans|offers|prices|costs)|which (?:gpu )?plan (?:costs less|is cheaper)|find (?:me )?(?:the )?(?:cheapest|cheaper) (?:gpu )?(?:plan|provider|compute)) for /
-const limit = /,? (under|below|less than|at most|up to|within|no more than) \$([0-9]+)(?:\.([0-9]{1,2}))?$/
+const comparison = /^(?:compare (?:the )?(?:gpu )?(?:plans|providers|offers|prices|costs)|which (?:gpu )?plan (?:costs less|is cheaper)|find (?:me )?(?:the )?(?:cheapest|cheaper) (?:gpu )?(?:plan|provider|compute)) for /
+const limit = /(?:^|[.,]? )(?:(?:can you )?keep (?:it|the cost) )?(under|below|less than|at most|up to|within|no more than|with a budget of|(?:my |the )?budget(?: is| of|:)?|(?:make|set|change) (?:my |the )?budget(?: to)?) \$([0-9]+)(?:\.([0-9]{1,2}))?$/
+const followUp = /^(?:what if(?: i need)?|what about|how about|make it|change it to|try|use) /
+const amountOnly = /^\$([0-9]+)(?:\.([0-9]{1,2}))?$/
+const duration = /^([1-9]\d{0,2}) ?(?:gpu[ -])?(?:hours?|hrs?|h)$/
 
 function checkCents(value) {
   if (!Number.isSafeInteger(value) || value < 0) throw new Error('Use a nonnegative USD amount in whole cents.')
 }
 
-export function parseGoal(text) {
+function previousGPU(previous) {
+  if (previous?.task !== 'gpu' || !Number.isInteger(previous.hours) || previous.hours < 1 ||
+      previous.hours > 744 || typeof previous.strict !== 'boolean' || (previous.cap === null && previous.strict))
+    throw Error('Which GPU comparison should I change? Start with 1 to 744 whole GPU hours and an optional USD limit.')
+  if (previous.cap !== null) checkCents(previous.cap)
+  return previous
+}
+
+export function parseGoal(text, previousGoal) {
   if (typeof text !== 'string' || text.length > 256) throw new Error('Enter one short task.')
   let goal = text.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^please /, '').replace(/[.?]$/, '')
-  goal=goal.replace(/\. verify the prices before recommending anything$/, '')
+  goal = goal.replace(/^can you /, '')
   for (const [task, pattern] of Object.entries(discovery)) {
     if (pattern.test(goal)) return {task, hours:600, cap:null, strict:false}
   }
-  let cap = null, strict = false
+  if (/\breliab(?:le|ility)\b/.test(goal)) {
+    const error = Error('Does reliable mean verified prices or provider uptime? I can check prices for two fictional GPU plans only. For a price check, remove “reliable” and keep your hours and limit.')
+    const suggestion = goal.replace(/^(find (?:me )?(?:the )?(?:cheapest|cheaper) )reliable /, '$1')
+    if (suggestion !== goal && !/\breliab(?:le|ility)\b/.test(suggestion)) {
+      try { parseGoal(suggestion); error.suggestion = suggestion } catch { /* Never propose a partial request. */ }
+    }
+    throw error
+  }
+  goal = goal.replace(/\. verify the prices before recommending anything$/, '')
+  const changing = followUp.test(goal) || goal.endsWith(' instead')
+  goal = goal.replace(followUp,'').replace(/ instead$/,'')
   const budget = goal.match(limit)
-  if (budget) {
-    cap = Number(budget[2] + (budget[3] ?? '').padEnd(2, '0'))
+  const amount = goal.match(amountOnly)
+  if (budget || amount) goal = goal.slice(0,(budget || amount).index)
+  const quantity = goal.replace(comparison,'').replace(/^i need /,'').match(duration)
+  if ((!quantity && (goal || !(budget || amount))) || Number(quantity?.[1]) > 744)
+    throw Error('Use one task with 1 to 744 whole GPU hours and an optional USD limit, such as “Compare GPU plans for 600 hours under $350”.')
+  const standalone = !changing && (comparison.test(goal) || goal.includes('gpu'))
+  const previous = standalone ? null : previousGPU(previousGoal)
+  const hours = quantity ? Number(quantity[1]) : previous.hours
+  let cap = previous?.cap ?? null, strict = previous?.strict ?? false
+  if (budget || amount) {
+    const [dollars, cents = ''] = budget ? budget.slice(2) : amount.slice(1)
+    cap = Number(dollars + cents.padEnd(2, '0'))
     checkCents(cap)
-    strict = ['under','below','less than'].includes(budget[1])
-    goal = goal.slice(0, budget.index)
+    if (budget) strict = ['under','below','less than'].includes(budget[1])
   }
-  const duration = goal.replace(comparison, '').match(/^([1-9]\d{0,2}) ?(?:gpu[ -])?(?:hours?|hrs?|h)$/)
-  if (!duration || +duration[1] > 744 || (!comparison.test(goal) && !goal.includes('gpu'))) {
-    throw new Error('Use one task, such as “Compare GPU plans for 600 hours under $350”. Choose 1 to 744 whole hours.')
-  }
-  return {task:'gpu', hours:Number(duration[1]), cap, strict}
+  return {task:'gpu', hours, cap, strict}
 }
 
 const money = cents => '$' + Math.floor(cents / 100) + '.' + String(cents % 100).padStart(2, '0')

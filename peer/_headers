@@ -2,4 +2,4 @@
   Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://esp-atlas-peer.victoriousopal16.chatgpt.site https://api.openai.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src https://esp-atlas.lonecrumb16.chatgpt.site; connect-src 'self' https://esp-atlas-peer.lonecrumb16.chatgpt.site https://api.openai.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'

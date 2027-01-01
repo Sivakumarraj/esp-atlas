@@ -58,10 +58,15 @@ for(const [task,expected] of [['events',/Workshop/],['resources',/documentation/
 }
 
 test('local model skips cloud entries and uses loopback without redirects',async t=>{
- const calls=requests(t,{models:[{name:'big:cloud'},{name:'alias',remote_host:'example'},{name:'small:latest',size:1000000000}]},{done:true,response:'Summary'})
- assert.equal(await summarizeLocal('public result',yes),'Summary')
+ const calls=requests(t,{models:[{name:'big:cloud'},{name:'alias',remote_host:'example'},{name:'small:latest',size:1000000000}]},{done:true,response:'0'})
+ assert.equal(await summarizeLocal('public result',yes),'public result')
  assert.equal(calls[1].url,'http://127.0.0.1:11434/api/generate')
  assert.equal(calls[1].options.redirect,'error')
  assert.equal(JSON.parse(calls[1].options.body).model,'small:latest')
  assert.match(calls[1].options.body,/public result/)
+})
+
+test('local summary rejects invented material outside the evidence',async t=>{
+ requests(t,{models:[{name:'tiny',size:10}]},{done:true,response:'0 and an unrelated story'})
+ await assert.rejects(summarizeLocal('verified terms',yes),/excerpt/)
 })

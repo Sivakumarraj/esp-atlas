@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESP Atlas · Evidence verifier</title>
+<link rel="stylesheet" href="style.css"><style>article{max-width:790px;width:100%;padding:40px 5vw;margin:auto}h1,h2,p,pre{margin:20px 0}pre{padding:18px;background:#122337;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}p{font-size:16px}section{border-top:1px solid #30465e;margin:24px 0}</style></head>
+<body><article><a href="./">← ESP Atlas</a><div class="kicker">For developers · esp-evidence-v1</div>
+<h1>Check a quote from another site</h1>
+<p>Use Atlas to recompute public prices before your agent recommends a plan. No account, provider key or model required. The verifier accepts normalized SageMaker quotes or the Atlas demo tariff. It checks fields, units, dates and totals. It cannot prove who supplied a record.</p>
+<a href="https://esp-atlas-peer.lonecrumb16.chatgpt.site/" class="primary">Try a cross-site call on the auditor ↗</a>
+<section><h2>1. Add the client to your own origin</h2><p>Review and save <a download href="./verify-client.mjs">verify-client.mjs</a>. Allow https://esp-atlas.lonecrumb16.chatgpt.site in frame-src. Host your copy as a module. The code opens an isolated frame after permission, uses a single message channel and removes the frame when the check ends.</p>
+<h2>2. Ask before passing public terms</h2>
+<pre>import { checkEvidence } from './verify-client.mjs'
+const input = {
+  hours: 220,
+  card: {root: 'orbit-dec', month: 12, rate: 42, fee: 120}
+}
+const result = await checkEvidence(input, origin =>
+  confirm('Allow '+origin+' to see your IP, demo hours and tariff?'))
+// { aCents: 13200, bCents: 21240 }</pre>
+<p>The demo card uses cents per hour and a monthly fee in USD. Do not send personal records. For a local-only check, vendor <a href="adaptive.mjs">adaptive.mjs</a> and its dependencies and call evaluate(quotes, hours). Supply one to three records from a live AWS receipt. Each has region, sku, decimal hourly price, published and effective fields.</p></section>
+<section><h2>What can another site trust?</h2><p>Receipts include an ephemeral public key and signature to detect edits. An enclosed key alone cannot establish an author's identity. GPU receipts omit private ceilings. Replay compares public totals only. Prior consent is never replayed.</p>
+<p><a href="./agent-manifest.json">Manifest</a> · <a href="atlas.network.json">Agent network</a> · <a href="https://github.com/Sivakumarraj/esp-atlas">Code, tests and license</a> · <a href="https://github.com/Sivakumarraj/esp-atlas/blob/main/docs/portable.md">Portable agent guide</a></p></section></article></body></html>

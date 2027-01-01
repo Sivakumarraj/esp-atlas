@@ -4,7 +4,7 @@ import {customBase,providerList,nativeRequest,parseReply} from '../site/provider
 test('provider-only chooser, scoped HTTPS custom endpoints',()=>{
  assert.deepEqual(Object.values(providerList).sort(),['Anthropic','Gemini','Mozilla Otari','OpenAI','OpenRouter'])
  assert.equal(customBase('https://gateway.example/v1/'),'https://gateway.example/v1')
- for(const value of ['http://host.com','https://x:y@evil.com','https://localhost','https://192.168.1.3/v1','https://x.com/v1?k=1','https://x.com/#key','https://esp-atlas-peer.victoriousopal16.chatgpt.site'])assert.throws(()=>customBase(value))
+ for(const value of ['http://host.com','https://x:y@evil.com','https://localhost','https://192.168.1.3/v1','https://x.com/v1?k=1','https://x.com/#key','https://esp-atlas-peer.lonecrumb16.chatgpt.site'])assert.throws(()=>customBase(value))
 })
 test('native messages mapping keeps tool call and result paired',()=>{
  const req=nativeRequest({messages:[{role:'system',content:'Do math'},{role:'user',content:'Q'},{role:'assistant',tool_calls:[{id:'abc',function:{name:'check',arguments:'{}'}}]},{role:'tool',tool_call_id:'abc',content:'3'}],model:'test',max_tokens:256,tools:[{function:{name:'delegate',parameters:{type:'object'}}}]})

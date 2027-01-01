@@ -3,10 +3,10 @@ import {OTARI,OTARI_EU,otariRegion,ANTHROPIC,GEMINI,providerList,customBase,nati
 // Release pins cover the complete graph (instructions, permissions, schemas and
 // tool edges). After reviewing a change, SHA-256 the UTF-8 JSON.stringify(graph).
 const pins = {
-  atlas: '4e4d5c772a38915c112a8b93428c672a934116fca2f5806db08d8b568290c01f',
-  offer_audit: '2f7c172e75c73dc3e7b91dd6ce07cba3518f4df8bac56ee53652ec58b810a247'
+  atlas: 'aa28474c7274417859a66825f783be98abcab74766754680179cf1dffa60ca27',
+  offer_audit: '68edc095d11fc810f2aac917e87ead80452a90ee9ba19e9ddf8fcbca1f728050'
 }
-const productionPeer = 'https://esp-atlas-peer.victoriousopal16.chatgpt.site'
+const productionPeer = 'https://esp-atlas-peer.lonecrumb16.chatgpt.site'
 const caller = globalThis.location?.origin ?? 'http://127.0.0.1:8787'
 export const PEER = caller === 'http://127.0.0.1:8787' ? 'http://127.0.0.1:8788' : productionPeer
 export const ROUTER = OTARI
@@ -121,8 +121,8 @@ async function graph(origin, name, front, ctx) {
   const data = await artifact(new URL(entry.hocon, origin + '/').href, ctx)
   const digest = await crypto.subtle.digest('SHA-256', bytes(data))
   const hash=Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
-  // During upgrades the previous reviewed auditor can still serve the API workflow.
-  valid(hash === pins[name] || (name==='offer_audit' && hash==='7948ca9c07b476721a93f2c0853bb5556b300638bd46aeabd1f1786eaa9f60a8'))
+  // During rollout the previous reviewed auditor can still serve gpu600.
+  valid(hash === pins[name] || (name==='offer_audit' && hash==='2f7c172e75c73dc3e7b91dd6ce07cba3518f4df8bac56ee53652ec58b810a247'))
   return { data, meta }
 }
 
@@ -130,6 +130,9 @@ async function home(ctx) {
   const { data, meta } = await graph(caller, 'atlas', 'offer_desk', ctx)
   valid(meta.allowed_peers?.length === 1 && meta.allowed_peers[0] === productionPeer &&
     meta.actions?.agentTools?.[0] === 'verify_offers' && meta.llm_router?.base_url === ROUTER)
+  const published=meta.site_actions?.[0]
+  valid(published?.name==='verify_offers' && published.effect==='read' &&
+    JSON.stringify(published.parameters)===JSON.stringify(data.tools[0].function.parameters))
   return data
 }
 
@@ -222,15 +225,22 @@ async function completion(response, ctx, tool) {
 const action = {
   name: 'website_verify_offers',
   description: 'Read the fixed GPU rate cards and calculate both totals and savings in USD cents.',
-  parameters: { type: 'object', properties: { fixture: { type: 'string', enum: ['gpu600'] } },
-    required: ['fixture'], additionalProperties: false },
   effect: 'read',
   handler({ fixture }) {
-    valid(fixture === 'gpu600')
-    return offer(600)
+    const hours=Number(fixture.slice(3))
+    valid(fixture==='gpu'+hours)
+    return offer(hours)
   }
 }
-const task = 'Which GPU plan costs less for 600 hours? Include one month of fees. Compare both plans in USD. Fixture gpu600. A: Aurora $0.60/hour, $0 fee. B: Orbit $0.42/hour, $96 fee.'
+function checkFixture(tool,fixture){
+  const schema=tool.parameters.properties.fixture
+  valid(schema.enum ? schema.enum.includes(fixture) : schema.pattern && new RegExp(schema.pattern).test(fixture))
+}
+function scoped(tool,fixture){
+  // The provider may include a handoff request. checkedCall strips it before dispatch.
+  checkFixture(tool,fixture)
+  return {...tool,parameters:{...tool.parameters,properties:{fixture:{type:'string',enum:[fixture]},request:{type:'string',maxLength:512}}}}
+}
 
 // The caller binds the same pinned network and read-only action used by API inference.
 // Questions come from the immutable graph, never from a visitor-edited peer object.
@@ -238,7 +248,7 @@ export async function bindDevice({peer,ledger,signal,hours}){
   const state=attempts.get(ledger)
   valid(state && !state.busy && !state.bound && !signal?.aborted)
   valid(Number.isSafeInteger(hours) && hours>=1 && hours<=744)
-  valid(peer ? state.peer===peer && hours===600 : !state.peer)
+  valid(peer ? state.peer===peer : !state.peer)
   state.bound=true
   const local=state.local??await home({active:signal,check:()=>signal?.throwIfAborted()})
   const [desk,calculator]=local.tools
@@ -246,16 +256,16 @@ export async function bindDevice({peer,ledger,signal,hours}){
   const delegate=peer?network.tools[0]:calculator
   valid(desk.tools.includes(peer?network.name:delegate.name) && desk.tools.includes(action.name))
   const partner=peer?network.metadata.browser_audit:null
-  valid(!peer||partner?.fixture==='gpu600')
+  const fixture='gpu'+hours
+  checkFixture(delegate.function,fixture)
+  valid(!peer||partner)
   return {
     partner,agent:delegate.name,
     verify(result){
       signal?.throwIfAborted()
       budget(ledger.actions===0)
       ledger.actions++
-      const reference=hours===600?action.handler({fixture:'gpu600'}):{
-        aCents:hours*60,bCents:hours*42+9600,winner:18*hours<9600?'A':'B',differenceCents:Math.abs(9600-18*hours)
-      }
+      const reference=action.handler({fixture})
       valid(delegate.output_schema.required.every(field=>reference[field]===result[field]))
       return result
     }
@@ -279,10 +289,10 @@ export async function runLive(options) {
     const name = localOnly ? calculator.name : ctx.state.remote.name
     valid(desk.tools.includes(name) && desk.tools.includes(action.name) && !delegate.tools.length)
     const hours=options.hours??600
-    const totals=offer(hours)
-    valid(localOnly || hours===600)
+    valid(Number.isSafeInteger(hours)&&hours>=1&&hours<=744)
     const fixture='gpu'+hours
-    const scope=tool=>({...tool,parameters:{...tool.parameters,properties:{fixture:{type:'string',enum:[fixture]},request:{type:'string',maxLength:512}}}})
+    const checkTool=scoped({...action,parameters:desk.function.parameters},fixture)
+    const delegateTool=scoped({name,...delegate.function},fixture)
     const trace = []
     function record(text) {
       trace.push(text)
@@ -350,17 +360,17 @@ export async function runLive(options) {
     }
 
     record('Approved ' + (router===OTARI_EU?'Mozilla Otari EU':providerList[router]??'custom gateway') + ' at ' + router + '.')
-    const query=task.replaceAll('600',String(hours))
-    const messages = [{ role: 'system', content: desk.instructions.replaceAll('gpu600',fixture) }, { role: 'user', content: query }]
-    const proposal = await modelStep(messages, scope(action))
+    const query='Which GPU plan costs less for '+hours+' hours? Include one month of fees. Compare both plans in USD. Fixture '+fixture+'. A: Aurora $0.60/hour, $0 fee. B: Orbit $0.42/hour, $96 fee.'
+    const messages = [{ role: 'system', content: desk.instructions }, { role: 'user', content: query }]
+    const proposal = await modelStep(messages, checkTool)
     ctx.check()
     budget(ledger.actions < LIMITS.actions)
     ledger.actions++
-    const receipt = hours===600?action.handler(JSON.parse(proposal.function.arguments)):totals
+    const receipt = action.handler(JSON.parse(proposal.function.arguments))
     record('Read-only action checked '+fixture+'. Aurora $'+receipt.aCents/100+', Orbit $'+receipt.bCents/100+'.')
     messages.push({ role: 'assistant', content: null, tool_calls: [proposal] },
       { role: 'tool', tool_call_id: proposal.id, content: JSON.stringify(receipt) })
-    const call = await modelStep(messages, scope({ name, ...delegate.function }))
+    const call = await modelStep(messages, delegateTool)
     record('Delegated ' + JSON.parse(call.function.arguments).fixture + ' to ' + name + '.')
     // The child sees the public fixture only. No caller history, action output
     // or private context enters its independent calculation.

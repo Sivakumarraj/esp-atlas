@@ -72,11 +72,11 @@ $('allow').onclick=async()=>{
  try{
  const validated=await loadPeer({consent:true,signal,ledger})
  if(signal.aborted)return
- peer=validated; $('apiHours').value=600
+ peer=validated
  const el=document.createElement('p');el.id='peer-ok';el.textContent='Partner loaded · '+peer.name+'. No model has run.'
  $('peerInfo').replaceChildren(el)
  }catch(e){if(!signal.aborted)$('peerInfo').textContent=e.message+' Partner unavailable. Close to retry.'}
- finally{if(!signal.aborted){busy(false);$('apiHours').disabled=true;$('load').disabled=true;$('start').disabled=!peer}}
+ finally{if(!signal.aborted){busy(false);$('load').disabled=true;$('start').disabled=!peer}}
 }
 $('start').onclick=async()=>{
  const hours=$('apiHours').valueAsNumber

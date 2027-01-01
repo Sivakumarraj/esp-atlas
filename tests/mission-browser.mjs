@@ -5,6 +5,7 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'C:/Program Fi
 try{
 const p=await b.newPage({viewport:{width:1440,height:940}})
 p.setDefaultTimeout(6000)
+p.setDefaultNavigationTimeout(45000)
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 let contacts=0

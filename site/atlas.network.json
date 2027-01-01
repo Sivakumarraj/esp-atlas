@@ -14,9 +14,8 @@
           "properties": {
             "fixture": {
               "type": "string",
-              "enum": [
-                "gpu600"
-              ]
+              "pattern": "^gpu(?:[1-9][0-9]?|[1-6][0-9]{2}|7[0-3][0-9]|74[0-4])$",
+              "default": "gpu600"
             }
           },
           "required": [
@@ -25,7 +24,7 @@
           "additionalProperties": false
         }
       },
-      "instructions": "Call website_verify_offers for the gpu600 fixture, then delegate the same fixture to the available calculator or audit agent. Only report a checked comparison when the answers agree.",
+      "instructions": "Call website_verify_offers for the supplied GPU fixture (gpu1 through gpu744), then delegate the same fixture to the available calculator or audit agent. Only report a checked comparison when the answers agree.",
       "tools": [
         "website_verify_offers",
         "local_calculator",
@@ -52,9 +51,8 @@
           "properties": {
             "fixture": {
               "type": "string",
-              "enum": [
-                "gpu600"
-              ]
+              "pattern": "^gpu(?:[1-9][0-9]?|[1-6][0-9]{2}|7[0-3][0-9]|74[0-4])$",
+              "default": "gpu600"
             }
           },
           "required": [

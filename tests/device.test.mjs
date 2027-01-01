@@ -10,7 +10,18 @@ test('reads the pinned partner question set and uses actual usage',()=>{
  assert.match(q[0],/600 hours/)
  assert.ok(q[1].endsWith(remote.metadata.browser_audit.rate))
  assert.ok(q[2].endsWith(remote.metadata.browser_audit.fee))
- assert.throws(()=>questions(200,remote.metadata.browser_audit))
+ assert.match(questions(600,remote.metadata.browser_audit,120)[2],/120 dollars/)
+})
+test('partner prompts use selected hours within the published bounds',()=>{
+ const partner=remote.metadata.browser_audit
+ for(const h of [1,200,744]){
+  const prompts=questions(h,partner)
+  assert.ok(prompts[0].includes(h+' hour'))
+  assert.ok(prompts[2].endsWith(partner.fee))
+ }
+ for(const h of [0,745,1.5,'600'])assert.throws(()=>questions(h,partner))
+ assert.throws(()=>questions(200,{...partner,fixture:'gpu600',hours:undefined}))
+ assert.throws(()=>questions(200,{...partner,fee:''}))
 })
 test('model output drives the audited result for both sides of the crossover',()=>{
  assert.equal(audit(600,{hours:'600',...terms}).winner,'B')
